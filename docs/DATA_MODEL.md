@@ -36,7 +36,7 @@ One JSON object per weighing. Fields follow layer 2 of the 7-layer table.
 | `expected` | int | Keyed on the keypad |
 | `net_g` | number | Net weight in grams after tare |
 | `count` | int | `round(net_g / apw_g)` (booklet mode) or the rounded estimate (sheet mode) |
-| `result` | enum | `OK`, `MISSING`, `EXTRA`, `CHECK` (booklets); `EST_OK`, `MISSING`, `EXTRA`, `CHECK` (sheets) |
+| `result` | enum | `OK`, `MISSING`, `EXTRA`, `CHECK` (booklets); `WITHIN` (estimate within ±u95, cannot confirm exactly), `MISSING`, `EXTRA`, `CHECK` (ream label), `RECAL` (sheets) |
 | `missing` | int | `expected - count` when `result = MISSING`, else 0 |
 | `mode` | enum | `booklet` (headline, exact) or `sheet` (extended, estimated) |
 | `u95` | number or null | 95 % half-width in sheets, sheet mode only ("EST 500 ±5") |

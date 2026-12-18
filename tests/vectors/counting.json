@@ -1,0 +1,34 @@
+{
+  "_note": "Shared truth for the counting rule. Booklet cases use APW 40 g, capacity 5000 g. Sheet cases use 80 gsm A4 (4.99 g/sheet), c = 1.5 %, s = 0.3 g. Source: research dossier sections 9.1, 9.2, 9.4 and 12.",
+  "booklet": [
+    { "id": "T1", "desc": "Correct count", "net_g": 1200, "expected": 30, "result": "OK", "count": 30, "missing": 0, "led": "green", "text": "OK" },
+    { "id": "T2", "desc": "One missing", "net_g": 1160, "expected": 30, "result": "MISSING", "count": 29, "missing": 1, "led": "red", "text": "1 MISSING" },
+    { "id": "T3", "desc": "Empty tray", "net_g": 0, "expected": 30, "result": "CHECK", "count": 0, "missing": 0, "led": "yellow", "text": "CHECK BUNDLE", "reason": "empty" },
+    { "id": "E1", "desc": "One extra (bundle mix-up)", "net_g": 1240, "expected": 30, "result": "EXTRA", "count": 31, "missing": 0, "led": "yellow", "text": "1 EXTRA" },
+    { "id": "E2", "desc": "Overload above 5 kg", "net_g": 5200, "expected": 30, "result": "CHECK", "count": null, "missing": 0, "led": "yellow", "text": "CHECK BUNDLE", "reason": "overload" },
+    { "id": "E3", "desc": "Unstable reading", "net_g": 1200, "expected": 30, "stable": false, "result": "WAIT", "count": null, "missing": 0, "led": "none", "text": "HOLD STILL" },
+    { "id": "E4", "desc": "Less than half a booklet", "net_g": 15, "expected": 30, "result": "CHECK", "count": 0, "missing": 0, "led": "yellow", "text": "CHECK BUNDLE", "reason": "empty" },
+    { "id": "E5", "desc": "Within rounding of 30", "net_g": 1190, "expected": 30, "result": "OK", "count": 30, "missing": 0, "led": "green", "text": "OK" },
+    { "id": "E6a", "desc": "Expected 0 rejected", "net_g": 1200, "expected": 0, "result": "BAD_COUNT", "count": null, "missing": 0, "led": "none", "text": "BAD COUNT" },
+    { "id": "E6b", "desc": "Expected above 99 rejected", "net_g": 1200, "expected": 120, "result": "BAD_COUNT", "count": null, "missing": 0, "led": "none", "text": "BAD COUNT" },
+    { "id": "E11", "desc": "Negative after tare", "net_g": -12, "expected": 30, "result": "CHECK", "count": null, "missing": 0, "led": "yellow", "text": "CHECK BUNDLE", "reason": "negative" },
+    { "id": "X1", "desc": "Rounding boundary 29.5 booklets rounds up", "net_g": 1180, "expected": 30, "result": "OK", "count": 30, "missing": 0, "led": "green", "text": "OK" },
+    { "id": "X2", "desc": "Just below boundary rounds down", "net_g": 1179.9, "expected": 30, "result": "MISSING", "count": 29, "missing": 1, "led": "red", "text": "1 MISSING" },
+    { "id": "X3", "desc": "Three missing of 40", "net_g": 1480, "expected": 40, "result": "MISSING", "count": 37, "missing": 3, "led": "red", "text": "3 MISSING" },
+    { "id": "X4", "desc": "Not calibrated (APW 0)", "net_g": 1200, "expected": 30, "apw_g": 0, "result": "CHECK", "count": null, "missing": 0, "led": "yellow", "text": "CHECK BUNDLE", "reason": "not calibrated" }
+  ],
+  "calibration": [
+    { "id": "S1", "desc": "20-sheet sample", "sample_g": 99.8, "n": 20, "ok": true, "apw_g": 4.99 },
+    { "id": "S6", "desc": "Too few sample sheets", "sample_g": 24.95, "n": 5, "ok": false }
+  ],
+  "sheet": [
+    { "id": "S2", "desc": "100-sheet stack", "net_g": 499.0, "apw_g": 4.99, "n_sample": 20, "expected": 100, "result": "WITHIN", "count": 100, "u95_display": 1, "u95_min": 0.7, "u95_max": 1.0, "display": "EST 100 ±1" },
+    { "id": "S3", "desc": "Full ream, honest uncertainty", "net_g": 2495.0, "apw_g": 4.99, "n_sample": 20, "expected": 500, "result": "WITHIN", "count": 500, "u95_display": 5, "u95_min": 4.2, "u95_max": 4.6, "display": "EST 500 ±5" },
+    { "id": "S3b", "desc": "Full ream with no expected count", "net_g": 2495.0, "apw_g": 4.99, "n_sample": 20, "result": "WITHIN", "count": 500, "u95_display": 5, "display": "EST 500 ±5" },
+    { "id": "S4a", "desc": "Ream with 10 sheets missing", "net_g": 2445.1, "apw_g": 4.99, "n_sample": 20, "expected": 500, "result": "MISSING", "count": 490, "k": 10 },
+    { "id": "S4b", "desc": "Ream with 2 sheets missing: cannot confirm", "net_g": 2485.0, "apw_g": 4.99, "n_sample": 20, "expected": 500, "result": "WITHIN", "count": 498 },
+    { "id": "S5", "desc": "Moisture drift +1 % since baseline", "net_g": 2520.0, "apw_g": 4.99, "n_sample": 20, "expected": 500, "baseline_g": 2495.0, "result": "RECAL" },
+    { "id": "S7", "desc": "Short 480-sheet ream", "net_g": 2395.7, "apw_g": 4.99, "n_sample": 20, "expected": 500, "result": "CHECK", "count": 480 },
+    { "id": "S8", "desc": "Not calibrated", "net_g": 2495.0, "apw_g": null, "n_sample": null, "expected": 500, "result": "CHECK" }
+  ]
+}
