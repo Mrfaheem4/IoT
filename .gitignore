@@ -1,0 +1,58 @@
+# ---- Local tooling (do NOT commit; 592 MB Docker installer + 413 MB Velxio clone) ----
+tools/
+tools/docker-data/
+tools/installers/
+tools/velxio/
+
+# ---- Course material that is not ours to publish ----
+*.pptx
+*.potx
+CS235_Mini_IoT_Project_Instructions.docx
+~$*
+
+# ---- Private planning notes (remove a line if you decide to publish it) ----
+IoT_Project_Planning_Summary.md
+research/Project_Research_Dossier.md
+
+# ---- Secrets ----
+.env
+.env.*
+secrets.h
+**/secrets.h
+!**/secrets.example.h
+*.pem
+*.key
+
+# ---- Vercel local link folder (created by the Vercel CLI, if ever used) ----
+.vercel/
+
+# ---- Large or generated binaries ----
+*.exe
+*.msi
+*.iso
+*.zip
+*.7z
+*.mp4
+*.mov
+*.mkv
+*.vhdx
+*.wasm
+*.bin
+*.elf
+*.hex
+*.vcd
+docker-data/
+node_modules/
+build/
+dist/
+.pio/
+
+# ---- Editor / OS noise ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.claude/
