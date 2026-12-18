@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard (simulated records) · Exam Script Chain-of-Custody Scale</title>
+<meta name="description" content="Dashboard prototype driven by simulated records. Not connected to the Tinkercad circuit.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<!-- Vendored libraries (no CDN): MQTT.js 5.18.0 (MIT), Chart.js 4.6.3 (MIT). Licences in ../assets/vendor/ -->
+<script defer src="../assets/vendor/mqtt/mqtt.min.js"></script>
+<script defer src="../assets/vendor/chartjs/chart.umd.min.js"></script>
+<script defer src="../assets/js/icons.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/bus.js"></script>
+<script defer src="js/rules.js"></script>
+<script defer src="js/schema.js"></script>
+<script defer src="js/sha256.js"></script>
+<script defer src="js/hashchain.js"></script>
+<script defer src="js/mqtt-client.js"></script>
+<script defer src="js/state.js"></script>
+<script defer src="js/sim.js"></script>
+<script defer src="js/router.js"></script>
+<script defer src="js/views/overview.js"></script>
+<script defer src="js/views/timeline.js"></script>
+<script defer src="js/views/alerts.js"></script>
+<script defer src="js/views/chain.js"></script>
+<script defer src="js/views/simpanel.js"></script>
+<script defer src="js/views/calibration.js"></script>
+<script defer src="js/views/map.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body class="dash" data-role="demo">
+<div class="bg" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3441"/><stop offset=".55" stop-color="#4A5565"/><stop offset="1" stop-color="#2A2F38"/></linearGradient>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3A40"/><stop offset="1" stop-color="#1E2128"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3E48"/><stop offset="1" stop-color="#181B21"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#C98B7A" stop-opacity=".35"/><stop offset="1" stop-color="#C98B7A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <ellipse cx="800" cy="470" rx="760" ry="260" fill="url(#glow)"/>
+    <path d="M0 330 L120 250 L210 300 L300 210 L380 280 L470 230 L560 330 L640 290 L760 380 L900 300 L1010 360 L1120 240 L1230 310 L1330 220 L1430 300 L1520 250 L1600 290 L1600 900 L0 900 Z" fill="url(#m2)" opacity=".9"/>
+    <path d="M0 520 L90 430 L170 470 L260 360 L360 470 L450 420 L560 540 L700 600 L860 560 L980 470 L1100 520 L1210 380 L1300 300 L1390 360 L1480 330 L1600 420 L1600 900 L0 900 Z" fill="url(#m1)"/>
+    <path d="M0 760 L180 700 L360 740 L560 690 L760 760 L980 720 L1180 770 L1400 710 L1600 750 L1600 900 L0 900 Z" fill="#14161B"/>
+  </svg>
+</div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="sim-banner" role="note">
+  <span data-icon="flask"></span>
+  <strong>Simulated records, not connected to the Tinkercad circuit.</strong>
+  <span class="hide-sm">Prototype of the proposed application layer (P). All data is fake.</span>
+  <a href="../">About the project</a>
+</div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Dashboard views">
+    <a href="#/overview" data-view-link="overview" title="Overview"><span data-icon="layout-dashboard"></span><span class="rail-label">Overview</span></a>
+    <a href="#/timeline" data-view-link="timeline" title="Custody timeline"><span data-icon="route"></span><span class="rail-label">Timeline</span></a>
+    <a href="#/alerts" data-view-link="alerts" title="Alerts"><span data-icon="bell"></span><span class="rail-label">Alerts</span><span class="rail-count" data-alert-count hidden>0</span></a>
+    <a href="#/chain" data-view-link="chain" title="Hash-chain verifier"><span data-icon="link"></span><span class="rail-label">Chain</span></a>
+    <a href="#/sim" data-view-link="sim" title="Simulator control panel"><span data-icon="adjustments"></span><span class="rail-label">Simulator</span></a>
+    <a href="#/calibrate" data-view-link="calibrate" title="Calibration wizard"><span data-icon="scale"></span><span class="rail-label">Calibrate</span></a>
+    <a href="#/map" data-view-link="map" title="Deployment map (schematic)"><span data-icon="map"></span><span class="rail-label">Map</span></a>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <a href="../manual/" title="Build manual"><span data-icon="book"></span><span class="rail-label">Manual</span></a>
+  </nav>
+
+  <div class="panel">
+    <header class="topbar">
+      <h1 class="welcome">Welcome, <span id="role-name">Demo user</span></h1>
+      <form class="search" role="search" id="search-form">
+        <label class="visually-hidden" for="search">Find a bundle by ID</label>
+        <input id="search" type="search" placeholder="Find a bundle, e.g. DEMO-0002" autocomplete="off" list="bundle-list">
+        <datalist id="bundle-list"></datalist>
+        <button type="submit" class="icon-btn ghost" aria-label="Search"><span data-icon="search"></span></button>
+      </form>
+      <div class="top-actions">
+        <a class="round-btn" href="../manual/#dashboard" title="Help: dashboard section of the manual"><span data-icon="info-circle" data-icon-label="Help"></span></a>
+        <a class="round-btn" href="#/alerts" title="Open alerts"><span data-icon="bell" data-icon-label="Alerts"></span><span class="dot-count" data-alert-count hidden>0</span></a>
+        <label class="role-chip">
+          <span class="avatar" aria-hidden="true" data-icon="user"></span>
+          <span class="visually-hidden">Role view (UI demo only, not real sign-in)</span>
+          <select id="role">
+            <option value="demo">Demo (all)</option>
+            <option value="invigilator">Invigilator</option>
+            <option value="office">Exam office</option>
+            <option value="faculty">Faculty</option>
+            <option value="auditor">Auditor</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div class="pill-row">
+      <div class="pills" id="bundle-pills" role="group" aria-label="Choose a bundle"></div>
+      <div class="conn" id="conn" aria-live="polite">
+        <span class="conn-badge" data-status="connecting"><span class="dot" aria-hidden="true"></span><span class="conn-text">Connecting…</span></span>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+
+      <!-- ===================== OVERVIEW ===================== -->
+      <section class="view" data-view="overview" aria-labelledby="h-overview">
+        <h2 id="h-overview" class="visually-hidden">Overview</h2>
+        <div class="grid">
+
+          <article class="tile t-scale" aria-labelledby="h-scale">
+            <div class="tile-head">
+              <h3 id="h-scale">Scale</h3>
+              <span class="sp-tag" title="Simulated in the browser. The real scale is proposed (P)."><span class="badge badge-p" aria-hidden="true">P</span> simulated</span>
+              <span class="chip" id="scale-stage">Exam hall</span>
+            </div>
+            <div class="scale-body">
+              <div class="gauge-wrap">
+                <canvas id="gauge" width="260" height="150" aria-hidden="true"></canvas>
+                <div class="gauge-read"><span id="g-weight">0 g</span><small>net weight</small></div>
+              </div>
+              <div class="lcd16" id="lcd" role="img" aria-label="LCD display"><span id="lcd1"></span><span id="lcd2"></span></div>
+              <div class="leds" aria-label="LEDs">
+                <span class="led g" id="led-green"><i aria-hidden="true"></i>OK</span>
+                <span class="led r" id="led-red"><i aria-hidden="true"></i>Missing</span>
+                <span class="led y" id="led-yellow"><i aria-hidden="true"></i>Check</span>
+                <span class="buzz" id="buzz"><span data-icon="volume"></span><span id="buzz-text">silent</span></span>
+              </div>
+            </div>
+            <div class="verdict-big" id="verdict" data-result="none" aria-live="polite">
+              <span class="v-icon" id="v-icon"></span>
+              <div><strong id="v-text">Waiting</strong><span id="v-sub">Place a bundle or run a scenario</span></div>
+            </div>
+          </article>
+
+          <article class="tile t-chain" aria-labelledby="h-handover">
+            <div class="tile-head"><h3 id="h-handover">Handover chain</h3><span class="chip-icon" data-icon="route"></span></div>
+            <div class="handover">
+              <div class="handover-art" aria-hidden="true"><span id="ho-count">—</span><small id="ho-of">booklets</small></div>
+              <div class="handover-info">
+                <p class="ho-title" id="ho-title">No bundle yet</p>
+                <div class="ho-track" id="ho-track" aria-hidden="true"></div>
+                <div class="ho-stages" id="ho-stages"></div>
+                <div class="ho-ctl ctl-sim">
+                  <button class="icon-btn" id="ho-prev" aria-label="Previous bundle"><span data-icon="arrow-right" data-icon-class="flip"></span></button>
+                  <button class="icon-btn play" id="ho-play" aria-label="Play a new handover chain"><span data-icon="player-play"></span></button>
+                  <button class="icon-btn" id="ho-next" aria-label="Next bundle"><span data-icon="arrow-right"></span></button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile t-small t-mqtt" aria-labelledby="h-mqtt">
+            <div class="tile-head"><h3 id="h-mqtt">MQTT</h3>
+              <label class="switch"><input type="checkbox" id="sw-live" role="switch"><span class="visually-hidden">Live MQTT over WebSockets</span><span class="knob" aria-hidden="true"></span></label>
+            </div>
+            <div class="small-body"><span class="chip-icon" data-icon="broadcast"></span><span class="big" id="mqtt-state">…</span></div>
+            <p class="tiny" id="mqtt-broker">public broker, fake data only</p>
+          </article>
+
+          <article class="tile t-small t-auto" aria-labelledby="h-auto">
+            <div class="tile-head"><h3 id="h-auto">Auto traffic</h3>
+              <label class="switch"><input type="checkbox" id="sw-auto" role="switch" class="ctl-sim"><span class="visually-hidden">Generate simulated bundles in the background</span><span class="knob" aria-hidden="true"></span></label>
+            </div>
+            <div class="small-body"><span class="chip-icon" data-icon="activity"></span><span class="big" id="rec-count">0</span><span class="tiny">records</span></div>
+            <label class="tiny sound-line"><input type="checkbox" id="sw-sound"> Beep on verdict</label>
+          </article>
+
+          <article class="tile t-weight" aria-labelledby="h-weight">
+            <div class="lamp" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><line x1="60" y1="0" x2="60" y2="34" stroke="#2b2f36" stroke-width="2"/><path d="M18 78 Q60 18 102 78 Z" fill="#9A6A3A"/><path d="M18 78 Q60 18 102 78" fill="none" stroke="#C8925A" stroke-width="2"/><rect x="14" y="76" width="92" height="5" rx="2.5" fill="#6E4A27"/><path id="lamp-beam" d="M26 81 L94 81 L112 120 L8 120 Z" fill="#fff" opacity=".18"/></svg>
+            </div>
+            <div class="weight-read"><span data-icon="scale"></span><h3 id="h-weight">Weight</h3></div>
+            <p class="weight-num" id="w-num">1,600 g</p>
+            <label class="visually-hidden" for="w-slider">Simulated net weight in grams</label>
+            <input type="range" id="w-slider" class="ctl-sim" min="0" max="5500" step="5" value="1600">
+            <button class="pill-btn ctl-sim" id="w-send"><span data-icon="player-play"></span> Weigh &amp; send</button>
+          </article>
+
+          <article class="tile t-settings" aria-labelledby="h-settings">
+            <div class="tile-head"><h3 id="h-settings">Settings</h3>
+              <label class="switch" title="Sheet mode (extended, estimate ± uncertainty)"><input type="checkbox" id="sw-sheet" role="switch" class="ctl-sim"><span class="visually-hidden">Sheet mode</span><span class="knob" aria-hidden="true"></span></label>
+            </div>
+            <p class="set-big"><span id="set-mode">Booklets</span><small id="set-mode-sub">exact count</small></p>
+            <dl class="set-list">
+              <div><dt><label for="set-expected">Expected</label></dt><dd><input class="dark-pill ctl-sim" id="set-expected" type="number" min="1" max="999" value="40"></dd></div>
+              <div><dt><label for="set-apw" id="lbl-apw">Booklet weight</label></dt><dd><input class="dark-pill ctl-sim" id="set-apw" type="number" step="0.01" min="0.1" value="40"></dd></div>
+              <div><dt><label for="set-stage">Stage</label></dt><dd>
+                <select class="dark-pill ctl-sim" id="set-stage">
+                  <option value="hall">Hall</option><option value="office_in">Office in</option><option value="faculty">Faculty</option><option value="office_out">Office out</option>
+                </select></dd></div>
+              <div><dt><label for="set-stable">Stable</label></dt><dd><select class="dark-pill ctl-sim" id="set-stable"><option value="1">Yes</option><option value="0">No</option></select></dd></div>
+            </dl>
+          </article>
+
+          <article class="tile t-usage" aria-labelledby="h-usage">
+            <div class="tile-head">
+              <h3 id="h-usage">Weight per handover</h3>
+              <div class="usage-ctl">
+                <span class="tiny" id="usage-meta">last 12 records</span>
+                <select class="dark-pill" id="usage-mode" aria-label="Chart content">
+                  <option value="recent">All bundles</option>
+                  <option value="bundle">Selected bundle</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="usage-chart" aria-label="Line chart of net weight per recorded handover" role="img"></canvas></div>
+          </article>
+
+          <article class="tile t-integrity" aria-labelledby="h-integrity">
+            <div class="tile-head">
+              <div><h3 id="h-integrity">Chain integrity</h3><p class="tiny" id="int-last">Last check: never</p></div>
+              <button class="round-btn dark" id="int-verify" title="Verify every chain now"><span data-icon="shield-lock" data-icon-label="Verify all chains"></span></button>
+            </div>
+            <div class="integrity-body">
+              <div class="meter" aria-hidden="true"><span id="int-meter"></span></div>
+              <div class="int-main">
+                <p class="int-pct"><span data-icon="shield-lock"></span><span id="int-pct">—</span></p>
+                <p class="tiny" id="int-detail">records verified with SHA-256 and the demo HMAC key</p>
+                <div class="seal" aria-hidden="true"><span data-icon="hash"></span></div>
+                <p class="tiny"><span id="int-rejected">0</span> rejected (replay, spoof, unsigned)</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="tile t-scen" aria-labelledby="h-scen">
+            <div class="tile-head"><h3 id="h-scen">Scenarios</h3><span class="tiny">Tinkercad test IDs</span></div>
+            <div class="app-row ctl-sim">
+              <button class="app" data-scenario="correct" title="T1: correct count"><span data-icon="circle-check"></span><small>T1 OK</small></button>
+              <button class="app" data-scenario="1-missing" title="T2: one missing"><span data-icon="circle-x"></span><small>T2 −1</small></button>
+              <button class="app" data-scenario="empty" title="T3: empty tray"><span data-icon="alert-triangle"></span><small>T3 empty</small></button>
+              <button class="app" data-scenario="replay" title="Replay the last record"><span data-icon="repeat"></span><small>Replay</small></button>
+              <button class="app" data-scenario="spoof" title="Spoof a record with a bad HMAC"><span data-icon="ghost"></span><small>Spoof</small></button>
+            </div>
+          </article>
+
+          <article class="tile t-alerts" aria-labelledby="h-alerts-mini">
+            <div class="alerts-mini-top">
+              <span class="bell-art" aria-hidden="true" data-icon="bell"></span>
+              <div><p class="big-num"><span id="am-open">0</span> <small>open</small></p><p class="tiny" id="h-alerts-mini">Alerts</p></div>
+            </div>
+            <ol class="alerts-mini" id="alerts-mini"></ol>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ===================== TIMELINE ===================== -->
+      <section class="view" data-view="timeline" aria-labelledby="h-timeline" hidden>
+        <div class="tile wide">
+          <div class="tile-head">
+            <h2 id="h-timeline">Custody timeline</h2>
+            <div class="head-actions">
+              <button class="pill-btn ctl-export" id="csv-btn"><span data-icon="download"></span> CSV export</button>
+              <button class="pill-btn ctl-export" id="print-btn"><span data-icon="printer"></span> Print / PDF</button>
+            </div>
+          </div>
+          <p class="tiny">Hall → exam office → faculty → exam office. A red link marks the handover where the count fell. Simulated records.</p>
+          <div id="timeline"></div>
+        </div>
+        <div class="tile wide">
+          <div class="tile-head"><h3>Records of this bundle</h3><span class="tiny" id="tl-bundle"></span></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Records of the selected bundle">
+            <table class="dtable" id="tl-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ALERTS ===================== -->
+      <section class="view" data-view="alerts" aria-labelledby="h-alerts" hidden>
+        <div class="tile wide">
+          <div class="tile-head">
+            <h2 id="h-alerts">Alerts</h2>
+            <div class="head-actions" role="group" aria-label="Filter alerts">
+              <button class="pill-btn" data-alert-filter="open" aria-pressed="true">Open</button>
+              <button class="pill-btn" data-alert-filter="ack" aria-pressed="false">Acknowledged</button>
+              <button class="pill-btn" data-alert-filter="escalated" aria-pressed="false">Escalated</button>
+              <button class="pill-btn" data-alert-filter="all" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <p class="tiny">Acknowledge = someone is on it (hand recount). Escalate = reported to the Controller of Examinations. UI demo only.</p>
+          <ol class="alert-feed" id="alert-feed"></ol>
+        </div>
+      </section>
+
+      <!-- ===================== CHAIN ===================== -->
+      <section class="view" data-view="chain" aria-labelledby="h-chain" hidden>
+        <div class="tile wide">
+          <div class="tile-head">
+            <h2 id="h-chain">Hash-chain verifier</h2>
+            <div class="head-actions">
+              <label class="tiny inline-check"><input type="checkbox" id="chain-hmac" checked> Check HMAC (demo key)</label>
+              <button class="pill-btn ctl-tamper" id="chain-restore"><span data-icon="restore"></span> Restore</button>
+            </div>
+          </div>
+          <p class="tiny">Each record's <code>hash = SHA-256(canonical record + prev_hash)</code>. Edit a weight below (a what-if copy, the stored records do not change) and watch that link and every later link turn red. In the proposed design the server (layer 4) runs this check; here the browser does. Engine: <strong id="chain-engine"></strong>.</p>
+          <div class="chain-blocks" id="chain-blocks" aria-live="polite"></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Chain records with editable weights">
+            <table class="dtable" id="chain-table"></table>
+          </div>
+        </div>
+        <div class="tile wide">
+          <div class="tile-head">
+            <h3>Rejected at ingest</h3>
+            <div class="head-actions ctl-sim">
+              <button class="pill-btn" data-scenario="replay"><span data-icon="repeat"></span> Send replay</button>
+              <button class="pill-btn" data-scenario="spoof"><span data-icon="ghost"></span> Send spoof</button>
+              <button class="pill-btn" data-scenario="unsigned"><span data-icon="mail-forward"></span> Send unsigned</button>
+            </div>
+          </div>
+          <p class="tiny">Replay = an old message sent again (its <code>seq</code> is not newer). Spoof = a message made without the key (bad HMAC). The demo key is public in this page and protects nothing; a real device keeps a per-device key.</p>
+          <ol class="reject-list" id="reject-list"></ol>
+        </div>
+      </section>
+
+      <!-- ===================== SIMULATOR ===================== -->
+      <section class="view" data-view="sim" aria-labelledby="h-sim" hidden>
+        <div class="sim-grid">
+          <div class="tile">
+            <div class="tile-head"><h2 id="h-sim">Simulator control panel</h2><span class="sp-tag"><span data-icon="flask"></span> simulated</span></div>
+            <form id="sim-form" class="form ctl-sim">
+              <div class="field"><label for="f-bundle">Bundle</label>
+                <select id="f-bundle"><option value="__new">New bundle</option></select></div>
+              <div class="field"><label for="f-stage">Stage</label>
+                <select id="f-stage"><option value="hall">Exam hall</option><option value="office_in">Exam office (in)</option><option value="faculty">Faculty</option><option value="office_out">Exam office (return)</option></select></div>
+              <div class="field"><label for="f-mode">Mode</label>
+                <select id="f-mode"><option value="booklet">Booklets (exact)</option><option value="sheet">Sheets (estimate ± u)</option></select></div>
+              <div class="field"><label for="f-expected">Expected count</label><input id="f-expected" type="number" min="1" max="999" value="30"></div>
+              <div class="field"><label for="f-net">Net weight (g)</label><input id="f-net" type="number" step="0.1" value="1200"></div>
+              <div class="field"><label for="f-stable">Reading stable</label><select id="f-stable"><option value="1">Yes</option><option value="0">No (hand on bundle)</option></select></div>
+              <div class="form-actions"><button type="submit" class="pill-btn primary"><span data-icon="player-play"></span> Weigh &amp; send</button>
+                <span class="tiny" id="f-preview" aria-live="polite"></span></div>
+            </form>
+          </div>
+          <div class="tile">
+            <div class="tile-head"><h3>Scenarios</h3></div>
+            <div class="scen-groups ctl-sim" id="scen-groups"></div>
+          </div>
+          <div class="tile">
+            <div class="tile-head"><h3>Paste a record</h3></div>
+            <p class="tiny">Paste one JSON record per line, for example a line printed by a sketch on the Serial Monitor. It goes through the same ingest checks.</p>
+            <form id="paste-form" class="ctl-sim">
+              <label class="visually-hidden" for="paste">JSON record lines</label>
+              <textarea id="paste" rows="5" spellcheck="false" placeholder='{"v":1,"scale_id":"DEMO-SCALE-H1", ...}'></textarea>
+              <div class="form-actions"><button type="submit" class="pill-btn"><span data-icon="clipboard-check"></span> Ingest</button><span class="tiny" id="paste-msg" aria-live="polite"></span></div>
+            </form>
+          </div>
+          <div class="tile">
+            <div class="tile-head"><h3>Sent by the simulator</h3><span class="tiny" id="topic-line"></span></div>
+            <ol class="sent-log" id="sent-log"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CALIBRATION ===================== -->
+      <section class="view" data-view="calibrate" aria-labelledby="h-cal" hidden>
+        <div class="tile wide">
+          <div class="tile-head"><h2 id="h-cal">Calibration wizard</h2><span class="sp-tag"><span class="badge badge-p" aria-hidden="true">P</span> proposed procedure, simulated readings</span></div>
+          <ol class="wizard-steps" id="wiz-steps"></ol>
+          <div id="wizard" class="wizard ctl-sim" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ===================== MAP ===================== -->
+      <section class="view" data-view="map" aria-labelledby="h-map" hidden>
+        <div class="tile wide">
+          <div class="tile-head"><h2 id="h-map">Deployment map</h2><span class="sp-tag"><span class="badge badge-p" aria-hidden="true">P</span> illustrative schematic, not a real map</span></div>
+          <p class="tiny">Generic school labels. Each node shows the latest verdict of its (simulated) scale. Dashed borders: everything here is proposed.</p>
+          <div id="map"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dash-foot">
+      <span>Topic prefix <code id="foot-prefix"></code></span>
+      <span>Retained: never</span>
+      <span>SHA-256: <span id="foot-engine"></span></span>
+      <span>Libraries: MQTT.js, Chart.js (MIT) · Icons: Tabler (MIT) · Inter (OFL)</span>
+    </footer>
+  </div>
+</div>
+
+<div id="sr-live" class="visually-hidden" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
