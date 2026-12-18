@@ -91,6 +91,8 @@ Useful dashboard URLs (reproducible screenshots):
 - `dashboard/?mode=sim` — skip MQTT and start the offline simulator
 - `dashboard/?seed=42&scenario=1-missing#/timeline` — deterministic data with a one-booklet drop
 - `dashboard/?role=auditor#/chain` — open the hash-chain view as the auditor role
+- `dashboard/?mode=sim&seed=42&theme=light` — white theme for report screenshots (the dashboard's default look is a dark glass style; printing always uses the white theme)
+- `manual/` — build manual; use **Print / Save as PDF** to get the PDF (A4 print styles included)
 
 ## Deploy on Vercel
 

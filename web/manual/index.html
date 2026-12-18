@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build manual · Exam Script Chain-of-Custody Scale</title>
+<meta name="description" content="How to build, wire, calibrate and test the Exam Script Chain-of-Custody Scale. Print this page to get the PDF manual.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="print.css">
+<script defer src="../assets/js/icons.js"></script>
+<script defer src="manual.js"></script>
+</head>
+<body class="manual">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header no-print">
+  <div class="wrap header-inner">
+    <a class="brand" href="../">
+      <span class="brand-mark" data-icon="scale"></span>
+      <span>Chain-of-Custody Scale</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        <li><a href="../">Project</a></li>
+        <li><a href="../dashboard/">Dashboard</a></li>
+        <li><button class="btn btn-primary btn-sm" type="button" id="print-btn"><span data-icon="printer"></span> Print / Save as PDF</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap manual-body">
+
+<!-- 0. Cover -->
+<section class="cover" aria-labelledby="title">
+  <p class="eyebrow">CS235 Internet of Things · Build manual · Group [number]</p>
+  <h1 id="title">Exam Script Chain-of-Custody Scale</h1>
+  <p class="lead">A counting scale that checks the number of exam answer booklets in a bundle at every handover: exam hall, exam office, faculty and back to the office. The invigilator keys in the expected count; the scale weighs the bundle and shows <strong>OK</strong>, <strong>N MISSING</strong> or <strong>check bundle</strong>. Loose sheets are an extended mode that reports an estimate with its uncertainty, such as <span class="lcd-inline">EST 500 ±5</span>.</p>
+  <div class="status-box" role="note">
+    <p><span class="badge badge-s" aria-hidden="true">S</span> <strong>Simulated:</strong> Arduino Uno circuit in Tinkercad (a force sensor stands in for the load cell).</p>
+    <p><span class="badge badge-p" aria-hidden="true">P</span> <strong>Proposed:</strong> ESP32 with a 5 kg load cell and HX711, MQTT over TLS, server and dashboard. Not built yet.</p>
+    <p><span data-icon="flask"></span> <strong>Dashboard:</strong> a prototype driven by simulated records only.</p>
+  </div>
+  <figure class="ph-figure">
+    <div class="placeholder ph-box">[AI concept image: before / after, add from the report]</div>
+    <figcaption>AI-generated concept visualization. Not a photo of the device.</figcaption>
+  </figure>
+  <p class="small">Version 0.1 (draft), December 2026. Text: CC BY 4.0. Code: MIT. Items in [square brackets] are placeholders to fill in.</p>
+</section>
+
+<nav class="toc" aria-labelledby="toc-h">
+  <h2 id="toc-h">Contents</h2>
+  <ol>
+    <li><a href="#bom">Bill of materials</a></li>
+    <li><a href="#tools">Tools and skills</a></li>
+    <li><a href="#safety">Safety notes</a></li>
+    <li><a href="#wiring">Wiring</a></li>
+    <li><a href="#mechanical">Mechanical build</a></li>
+    <li><a href="#firmware">Firmware setup</a></li>
+    <li><a href="#calibration">Calibration</a></li>
+    <li><a href="#simulator">Simulator setup</a></li>
+    <li><a href="#dashboard">Dashboard setup</a></li>
+    <li><a href="#testing">Testing</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#quickstart">Invigilator quick-start card</a></li>
+    <li><a href="#differently">What we would do differently</a></li>
+    <li><a href="#credits">Credits and licences</a></li>
+  </ol>
+</nav>
+
+<!-- 1. BOM -->
+<section id="bom" class="msec" aria-labelledby="bom-h">
+  <h2 id="bom-h"><span class="sec-n">1</span> Bill of materials <span class="badge badge-p" title="Proposed hardware">P</span></h2>
+  <p>One unit, ESP32 version. Prices in Pakistani rupees, <strong>as of December 2026</strong>, from online shops (Digilog, Hall Road Lahore, InStock, Electronic Store). Rows marked “est.” are our estimates with no price found.</p>
+  <div class="table-wrap">
+    <table class="mtable">
+      <thead><tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Qty</th><th scope="col" class="num">Unit (PKR)</th><th scope="col" class="num">Subtotal</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>5 kg bar load cell</td><td>1</td><td class="num">500</td><td class="num">500</td><td>Rs 350–750 seen; midpoint</td></tr>
+        <tr><td>2</td><td>HX711 load-cell amplifier module</td><td>1</td><td class="num">150</td><td class="num">150</td><td>Rs 110–180 seen</td></tr>
+        <tr><td>3</td><td>ESP32 DevKit (WROOM-32)</td><td>1</td><td class="num">1,250</td><td class="num">1,250</td><td>Rs 900–1,440 seen</td></tr>
+        <tr><td>4</td><td>4×4 membrane keypad</td><td>1</td><td class="num">150</td><td class="num">150</td><td></td></tr>
+        <tr><td>5</td><td>16×2 LCD with I2C backpack</td><td>1</td><td class="num">500</td><td class="num">500</td><td>Backpack price est.</td></tr>
+        <tr><td>6</td><td>3 LEDs, resistors, active buzzer, NPN transistor</td><td>1 set</td><td class="num">150</td><td class="num">150</td><td>est.</td></tr>
+        <tr><td>7</td><td>Perfboard, headers, wires, tamper micro-switch</td><td>1 set</td><td class="num">400</td><td class="num">400</td><td>est.</td></tr>
+        <tr><td>8</td><td>Platform plates, spacers, M5 bolts, enclosure</td><td>1</td><td class="num">1,500</td><td class="num">1,500</td><td>est., local workshop</td></tr>
+        <tr><td>9</td><td>5 V 2 A adapter or power bank</td><td>1</td><td class="num">800</td><td class="num">800</td><td>est.</td></tr>
+        <tr class="total"><td></td><td colspan="3"><strong>Per-unit total (core)</strong></td><td class="num"><strong>5,400</strong></td><td></td></tr>
+        <tr><td>10</td><td>RFID RC522 reader and 2 tags (optional)</td><td>1</td><td class="num">450</td><td class="num">450</td><td>est.</td></tr>
+        <tr class="total"><td></td><td colspan="3"><strong>Per-unit total with RFID</strong></td><td class="num"><strong>5,850</strong></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">An Arduino Uno version without Wi-Fi costs about Rs 5,950, so it is not cheaper. The Tinkercad build costs nothing.</p>
+  <div class="placeholder ph-box ph-wide">[Photo: all parts laid out on a table, labelled 1–10]</div>
+</section>
+
+<!-- 2. Tools -->
+<section id="tools" class="msec" aria-labelledby="tools-h">
+  <h2 id="tools-h"><span class="sec-n">2</span> Tools and skills</h2>
+  <div class="two-col">
+    <ul class="ticks">
+      <li>Soldering iron, solder and flux</li>
+      <li>Multimeter (continuity and DC volts)</li>
+      <li>Small screwdrivers, M5 spanner, drill</li>
+      <li>Calibration weight (1 kg), or a 500 g water bottle weighed on a good kitchen scale</li>
+      <li>Laptop with Arduino IDE 2 or <code>arduino-cli</code>, and a USB cable</li>
+    </ul>
+    <p><strong>Skill level:</strong> beginner. You need to solder header pins, follow a pin table and upload a sketch. Nothing in this build uses mains voltage directly.</p>
+  </div>
+</section>
+
+<!-- 3. Safety -->
+<section id="safety" class="msec" aria-labelledby="safety-h">
+  <h2 id="safety-h"><span class="sec-n">3</span> Safety notes</h2>
+  <ul class="warn-list">
+    <li><span data-icon="alert-triangle"></span> Use a certified 5 V adapter. Do not open it or modify the mains side.</li>
+    <li><span data-icon="alert-triangle"></span> Power banks: do not puncture, crush or charge them unattended; stop using a swollen one.</li>
+    <li><span data-icon="alert-triangle"></span> Do not load the cell beyond its 5 kg rating; a hard knock can bend the bar permanently.</li>
+    <li><span data-icon="lock"></span> Do not open sealed exam bundles outside the official procedure. The scale weighs closed bundles.</li>
+    <li><span data-icon="shield-lock"></span> Treat custody records as exam data: no student names on the device or in test records, and no photos of restricted campus areas.</li>
+  </ul>
+</section>
+
+<!-- 4. Wiring -->
+<section id="wiring" class="msec" aria-labelledby="wiring-h">
+  <h2 id="wiring-h"><span class="sec-n">4</span> Wiring</h2>
+  <figure class="wiring-fig">
+    <svg viewBox="0 0 760 360" role="img" aria-labelledby="wf-t wf-d" class="wiring-svg">
+      <title id="wf-t">Wiring overview, ESP32 version</title>
+      <desc id="wf-d">The load cell connects to the HX711 on E+, E-, A+ and A-. The HX711 connects to the ESP32 on GPIO 16 and 17. The LCD uses I2C on GPIO 21 and 22. The keypad uses eight GPIOs. Three LEDs use GPIO 18, 19 and 23, and the buzzer uses GPIO 2 through a transistor.</desc>
+      <defs><marker id="wf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker></defs>
+      <g class="wf-card">
+        <rect x="20" y="30" width="160" height="130" rx="14"/>
+        <text x="100" y="56" text-anchor="middle" class="wf-h">5 kg load cell</text>
+        <text x="36" y="80" class="wf-s"><tspan fill="#DC2626">■</tspan> red: E+</text>
+        <text x="36" y="100" class="wf-s"><tspan fill="#111827">■</tspan> black: E−</text>
+        <text x="36" y="120" class="wf-s"><tspan fill="#16A34A">■</tspan> green: A+</text>
+        <text x="36" y="140" class="wf-s"><tspan fill="#9CA3AF">■</tspan> white: A−</text>
+      </g>
+      <g class="wf-card">
+        <rect x="230" y="40" width="150" height="110" rx="14"/>
+        <text x="305" y="68" text-anchor="middle" class="wf-h">HX711</text>
+        <text x="246" y="94" class="wf-s">E+ E− A+ A− (cell)</text>
+        <text x="246" y="112" class="wf-s">VCC → 3V3, GND</text>
+        <text x="246" y="130" class="wf-s">DT → 16, SCK → 17</text>
+      </g>
+      <g class="wf-hub">
+        <rect x="440" y="110" width="140" height="140" rx="16"/>
+        <text x="510" y="170" text-anchor="middle" class="wf-h">ESP32</text>
+        <text x="510" y="190" text-anchor="middle" class="wf-s">DevKit</text>
+      </g>
+      <g class="wf-card">
+        <rect x="620" y="30" width="125" height="70" rx="14"/>
+        <text x="682" y="58" text-anchor="middle" class="wf-h">16×2 LCD I2C</text>
+        <text x="682" y="80" text-anchor="middle" class="wf-s">SDA 21, SCL 22</text>
+      </g>
+      <g class="wf-card">
+        <rect x="620" y="140" width="125" height="80" rx="14"/>
+        <text x="682" y="166" text-anchor="middle" class="wf-h">LEDs</text>
+        <text x="682" y="186" text-anchor="middle" class="wf-s">green 18, red 19</text>
+        <text x="682" y="204" text-anchor="middle" class="wf-s">yellow 23 (220 Ω)</text>
+      </g>
+      <g class="wf-card">
+        <rect x="620" y="260" width="125" height="70" rx="14"/>
+        <text x="682" y="288" text-anchor="middle" class="wf-h">Buzzer</text>
+        <text x="682" y="310" text-anchor="middle" class="wf-s">GPIO 2 via NPN</text>
+      </g>
+      <g class="wf-card">
+        <rect x="230" y="230" width="170" height="100" rx="14"/>
+        <text x="315" y="258" text-anchor="middle" class="wf-h">4×4 keypad</text>
+        <text x="246" y="284" class="wf-s">rows 13, 14, 27, 26</text>
+        <text x="246" y="304" class="wf-s">cols 25, 33, 32, 4</text>
+      </g>
+      <g class="wf-wire">
+        <path d="M180 95 H230" marker-end="url(#wf-a)"/>
+        <path d="M380 95 H410 V150 H440" marker-end="url(#wf-a)"/>
+        <path d="M400 280 H420 V220 H440" marker-end="url(#wf-a)"/>
+        <path d="M580 140 H600 V65 H620" marker-end="url(#wf-a)"/>
+        <path d="M580 180 H620" marker-end="url(#wf-a)"/>
+        <path d="M580 230 H600 V295 H620" marker-end="url(#wf-a)"/>
+      </g>
+    </svg>
+    <figcaption><span class="badge badge-p" aria-hidden="true">P</span> Proposed ESP32 wiring (overview). The real hookup photo goes below once built. Wire colours are the common convention; check the label on your cell.</figcaption>
+  </figure>
+
+  <div class="two-col">
+    <div>
+      <h3>Arduino Uno pin map <span class="badge badge-s" title="Simulated in Tinkercad">S</span></h3>
+      <table class="mtable compact">
+        <thead><tr><th scope="col">Function</th><th scope="col">Pin</th></tr></thead>
+        <tbody>
+          <tr><td>HX711 DT / SCK</td><td>D2 / D3</td></tr>
+          <tr><td>Keypad rows R1–R4</td><td>D4, D5, D6, D7</td></tr>
+          <tr><td>Keypad cols C1–C4</td><td>D8, D9, D10, D11</td></tr>
+          <tr><td>LCD I2C SDA / SCL</td><td>A4 / A5</td></tr>
+          <tr><td>Green / Red LED</td><td>D12 / D13</td></tr>
+          <tr><td>Yellow LED</td><td>A0 (digital)</td></tr>
+          <tr><td>Buzzer</td><td>A1 (digital)</td></tr>
+          <tr><td>HX711 VCC / GND</td><td>5 V / GND</td></tr>
+          <tr><td>Tinkercad FSR variant</td><td>FSR + 10 kΩ divider on A2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>ESP32 pin map <span class="badge badge-p" title="Proposed">P</span></h3>
+      <table class="mtable compact">
+        <thead><tr><th scope="col">Function</th><th scope="col">GPIO</th></tr></thead>
+        <tbody>
+          <tr><td>HX711 DT / SCK</td><td>16 / 17</td></tr>
+          <tr><td>LCD SDA / SCL</td><td>21 / 22</td></tr>
+          <tr><td>Keypad rows (outputs)</td><td>13, 14, 27, 26</td></tr>
+          <tr><td>Keypad cols (inputs, pull-up)</td><td>25, 33, 32, 4</td></tr>
+          <tr><td>Green / Red / Yellow LED</td><td>18 / 19 / 23</td></tr>
+          <tr><td>Buzzer (transistor, pull-down)</td><td>2</td></tr>
+          <tr><td>Avoid</td><td>0, 5, 12, 15 (strapping), 6–11 (flash), 34–39 (input only, no pull-up)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="tip"><span data-icon="bulb"></span> <strong>Tip.</strong> If the reading <em>falls</em> when you add weight, swap A+ and A−. GPIO 2 is a boot-strapping pin, so the buzzer transistor needs a pull-down to keep it low at boot.</p>
+  <div class="placeholder ph-box ph-wide">[Photo: finished wiring on the perfboard, with labels]</div>
+</section>
+
+<!-- 5. Mechanical -->
+<section id="mechanical" class="msec" aria-labelledby="mech-h">
+  <h2 id="mech-h"><span class="sec-n">5</span> Mechanical build <span class="badge badge-p" title="Proposed">P</span></h2>
+  <ol class="build-steps">
+    <li>Cut a rigid base (3 mm or thicker acrylic, plywood or metal) and a lighter top platform larger than a bundle. Add a raised lip so bundles cannot slide off.</li>
+    <li>Bolt the bar cell between the plates in a <strong>Z-arrangement</strong>: one end to the base, the other end to the platform, with M5 bolts and about 5 mm spacers so that neither plate touches the bar body.</li>
+    <li>Check the arrow on the cell points in the direction of the load.</li>
+    <li>Strain-relieve the cell wires and keep them away from the moving end.</li>
+    <li>Mount the electronics in an enclosure with a micro-switch on the lid as a <strong>tamper switch</strong>.</li>
+    <li>Fit levelling feet and place the scale on a flat table with no vibration.</li>
+  </ol>
+  <div class="ph-row">
+    <div class="placeholder ph-box">[Photo: Z-mount side view]</div>
+    <div class="placeholder ph-box">[Photo: platform and enclosure]</div>
+  </div>
+</section>
+
+<!-- 6. Firmware -->
+<section id="firmware" class="msec" aria-labelledby="fw-h">
+  <h2 id="fw-h"><span class="sec-n">6</span> Firmware setup</h2>
+  <p>Install the board core and libraries, either from the Arduino IDE (Sketch → Include Library → Manage Libraries) or with <code>arduino-cli</code>:</p>
+<pre class="code"><code>arduino-cli core update-index
+arduino-cli core install arduino:avr
+arduino-cli lib install "HX711 Arduino Library" "Keypad" "LiquidCrystal I2C"
+# ESP32 build only (add the Espressif board-manager URL first)
+arduino-cli core install esp32:esp32
+arduino-cli lib install "PubSubClient" "ArduinoJson"</code></pre>
+  <ol class="build-steps">
+    <li>Open <code>firmware/tinkercad/</code> (Uno) or <code>firmware/esp32/</code> (ESP32) from the repository. [Sketch files to be added.]</li>
+    <li>Select the board and port, then upload.</li>
+    <li>Open the Serial Monitor at 115200 baud. You should see the start-up banner and <code>Taring... done</code>.</li>
+  </ol>
+  <p class="small">Several libraries share the name “LiquidCrystal I2C”: use the one by Frank de Brabander. The ESP32 keeps the Wi-Fi password and device key out of the repository, in a local <code>secrets.h</code> that git ignores.</p>
+</section>
+
+<!-- 7. Calibration -->
+<section id="calibration" class="msec" aria-labelledby="cal-h">
+  <h2 id="cal-h"><span class="sec-n">7</span> Calibration</h2>
+  <p>Let the electronics warm up for 5–10 minutes first. The dashboard has a <a href="../dashboard/#/calibrate">calibration wizard</a> that walks through the same steps with simulated readings.</p>
+  <div class="cards4">
+    <div class="step-card"><span class="step-n">1</span><h3>Tare</h3><p>Empty tray on. Press <kbd>*</kbd>. The scale averages 20 readings and stores the zero offset.</p><p class="expect">Expect: <span class="lcd-inline">Tare OK</span>, about 0.0 g.</p></div>
+    <div class="step-card"><span class="step-n">2</span><h3>Known weight</h3><p>Place the 1 kg weight. Factor = (raw − offset) ÷ grams.</p><p class="expect">Expect: factor near 420 (depends on your cell).</p></div>
+    <div class="step-card"><span class="step-n">3</span><h3>Booklet weight</h3><p>Weigh 10 or more booklets from the actual exam stock and key in the number.</p><p class="expect">Expect: APW about 40 g.</p></div>
+    <div class="step-card"><span class="step-n">4</span><h3>Sheet sample (optional)</h3><p>Press <kbd>A</kbd>, place at least 10 sheets (20 is better) from the same ream, key the count, press <kbd>#</kbd>.</p><p class="expect">Expect: <span class="lcd-inline">Sample 20 OK</span>, about 4.99 g.</p></div>
+  </div>
+  <p>Store the factor and offset in EEPROM (Uno) or NVS (ESP32). <strong>Re-tare at the start of every handover</strong> with the empty tray, then check once against a known mass.</p>
+</section>
+
+<!-- 8. Simulator -->
+<section id="simulator" class="msec" aria-labelledby="sim-h">
+  <h2 id="sim-h"><span class="sec-n">8</span> Simulator setup <span class="badge badge-s" title="Simulated">S</span></h2>
+  <ol class="build-steps">
+    <li>In Tinkercad Circuits, add an Arduino Uno, a force sensor (FSR) with a 10 kΩ resistor on A2, a 4×4 keypad, a 16×2 I2C LCD, three LEDs with resistors and a piezo buzzer, wired as in the Uno pin map.</li>
+    <li>Paste the Tinkercad sketch from <code>firmware/tinkercad/</code> into the code editor (Text mode).</li>
+    <li>Start the simulation, open the Serial Monitor, and drag the FSR force slider to set the “weight”.</li>
+    <li>Share the circuit and paste the link here: <span class="placeholder-inline">[Tinkercad share link]</span></li>
+  </ol>
+  <table class="mtable compact">
+    <thead><tr><th scope="col">The simulation can show</th><th scope="col">It cannot show</th></tr></thead>
+    <tbody>
+      <tr><td>Keypad entry, LCD text, LEDs, buzzer and the counting rule</td><td>Real grams: the FSR is not calibrated and is non-linear</td></tr>
+      <tr><td>The three core tests with fixed thresholds</td><td>±1 sheet precision, Wi-Fi, MQTT or the hash chain</td></tr>
+    </tbody>
+  </table>
+  <div class="placeholder ph-box ph-wide">[Screenshot: Tinkercad circuit]</div>
+</section>
+
+<!-- 9. Dashboard -->
+<section id="dashboard" class="msec" aria-labelledby="dash-h">
+  <h2 id="dash-h"><span class="sec-n">9</span> Dashboard setup <span class="badge badge-p" title="Prototype of the proposed application layer">P</span></h2>
+  <p>The dashboard is a prototype of the proposed application layer. <strong>It shows simulated records only and is not connected to the Tinkercad circuit.</strong></p>
+  <ol class="build-steps">
+    <li>Open <a href="../dashboard/">the dashboard</a>. It tries a public MQTT broker over secure WebSockets (HiveMQ, then EMQX). If neither answers within 4 seconds it switches to the in-page simulator and shows <strong>OFFLINE SIMULATOR</strong>.</li>
+    <li>Each browser tab picks a random topic prefix (shown in the footer) and never sends retained messages, so nothing stays on the public broker.</li>
+    <li>Use the scenario buttons (T1, T2, T3, Replay, Spoof) or the Simulator view to send records.</li>
+    <li>For a repeatable demo, open <code>dashboard/?mode=sim&amp;seed=42</code>. For report screenshots on a white page, add <code>&amp;theme=light</code> or print the page.</li>
+  </ol>
+  <h3>Three-minute demo script</h3>
+  <ol class="ticks-n">
+    <li>Press <strong>T1 OK</strong>: the gauge, LCD and green verdict show OK.</li>
+    <li>Press <strong>T2 −1</strong>, open <strong>Timeline</strong>: the red link marks the handover where a booklet went missing.</li>
+    <li>Open <strong>Chain</strong>, edit one weight: that link and every later link turn red.</li>
+    <li>Press <strong>Send replay</strong>: the record is rejected (<code>seq</code> not newer).</li>
+    <li>Switch the role to <strong>Auditor</strong>: controls become read-only.</li>
+  </ol>
+</section>
+
+<!-- 10. Testing -->
+<section id="testing" class="msec" aria-labelledby="test-h">
+  <h2 id="test-h"><span class="sec-n">10</span> Testing</h2>
+  <p>Assumptions: booklet weight 40.0 g, tray re-tared, expected count 30. Take a screenshot of each Serial output with the LCD and LED state.</p>
+  <div class="table-wrap">
+    <table class="mtable">
+      <thead><tr><th scope="col">#</th><th scope="col">Scenario</th><th scope="col">Input</th><th scope="col">LCD</th><th scope="col">LED / buzzer</th><th scope="col">Serial Monitor</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td>Correct count</td><td>net 1,200 g</td><td><span class="lcd-inline">Count 30 OK</span></td><td>green, one beep</td><td><code>[TEST1] expected=30 net=1200.0g count=30 -&gt; OK</code></td></tr>
+        <tr><td>T2</td><td>One missing</td><td>net 1,160 g</td><td><span class="lcd-inline">1 MISSING</span></td><td>red, long beep</td><td><code>[TEST2] expected=30 net=1160.0g count=29 -&gt; 1 MISSING</code></td></tr>
+        <tr><td>T3</td><td>Empty tray</td><td>net 0 g</td><td><span class="lcd-inline">check bundle</span></td><td>yellow, two beeps</td><td><code>[TEST3] expected=30 net=0.0g count=0 -&gt; CHECK BUNDLE (empty)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Edge cases</h3>
+  <table class="mtable compact">
+    <thead><tr><th scope="col">#</th><th scope="col">Case</th><th scope="col">Expected</th></tr></thead>
+    <tbody>
+      <tr><td>E1</td><td>net 1,240 g (31 booklets)</td><td><span class="lcd-inline">1 EXTRA</span>, yellow</td></tr>
+      <tr><td>E2</td><td>above 5 kg</td><td><span class="lcd-inline">check bundle</span>, OVERLOAD on Serial</td></tr>
+      <tr><td>E3</td><td>hand pressing on the pile</td><td><span class="lcd-inline">Hold still...</span>, no verdict</td></tr>
+      <tr><td>E4</td><td>net 15 g</td><td><span class="lcd-inline">check bundle</span></td></tr>
+      <tr><td>E5</td><td>net 1,190 g</td><td>OK (rounds to 30)</td></tr>
+      <tr><td>E6</td><td>expected 0 or above 99</td><td><span class="lcd-inline">Bad count</span>, ask again</td></tr>
+      <tr><td>E11</td><td>negative weight after tare</td><td><span class="lcd-inline">check bundle</span>, re-tare prompt</td></tr>
+    </tbody>
+  </table>
+  <h3>Sheet scenarios (extended, estimate only)</h3>
+  <p class="small">20-sheet sample at 4.99 g, sheet variation 1.5%, scale noise 0.3 g. These are estimates until real sensor noise is measured. Do not show S3 on Tinkercad screenshots: the FSR cannot support a ream-level result.</p>
+  <table class="mtable compact">
+    <thead><tr><th scope="col">#</th><th scope="col">Scenario</th><th scope="col">LCD</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Calibration sample, 20 sheets, 99.8 g</td><td><span class="lcd-inline">Sample 20 OK</span></td></tr>
+      <tr><td>S2</td><td>100-sheet stack, 499.0 g</td><td><span class="lcd-inline">100 +/-1 sheets</span></td></tr>
+      <tr><td>S3</td><td>Full ream, 2,495.0 g</td><td><span class="lcd-inline">EST 500 +/-5</span></td></tr>
+      <tr><td>S4a</td><td>Ream with 10 missing, 2,445.1 g</td><td><span class="lcd-inline">-10 SHEETS</span>, red</td></tr>
+      <tr><td>S4b</td><td>Ream with 2 missing, 2,485.0 g</td><td><span class="lcd-inline">within tol.</span> (cannot confirm)</td></tr>
+      <tr><td>S5</td><td>Moisture drift +1%</td><td><span class="lcd-inline">Re-sample</span></td></tr>
+      <tr><td>S6</td><td>Sample of 5 sheets</td><td><span class="lcd-inline">Need &gt;=10</span></td></tr>
+      <tr><td>S7</td><td>480-sheet ream labelled 500</td><td><span class="lcd-inline">check ream</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small">The same rules are checked automatically by <code>node --test tests/</code> in the repository.</p>
+</section>
+
+<!-- 11. Troubleshooting -->
+<section id="troubleshooting" class="msec" aria-labelledby="ts-h">
+  <h2 id="ts-h"><span class="sec-n">11</span> Troubleshooting</h2>
+  <div class="table-wrap">
+    <table class="mtable">
+      <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Reading always 0 or never changes</td><td>DT/SCK swapped, HX711 unpowered, bridge wires on wrong terminals</td><td>Check the pin map and E+/E−/A+/A−</td></tr>
+        <tr><td>Reading falls when weight is added</td><td>Signal pair swapped</td><td>Swap A+ and A−</td></tr>
+        <tr><td>Reading drifts</td><td>Warm-up, loose mount, supply noise</td><td>Warm up 5–10 min, tighten the mount, re-tare</td></tr>
+        <tr><td>Reading jumps</td><td>Hand on bundle, vibration</td><td>Wait for “Stable”; median filter</td></tr>
+        <tr><td>LCD blank</td><td>Wrong I2C address (0x27 or 0x3F), contrast</td><td>Run an I2C scanner, turn the contrast pot</td></tr>
+        <tr><td>Keypad gives wrong keys</td><td>Row/column mapping</td><td>Match the <code>Keypad</code> constructor to the wiring</td></tr>
+        <tr><td>ESP32 resets at boot</td><td>Strapping pin used (0, 2, 12, 15)</td><td>Use the safe pins in the pin map</td></tr>
+        <tr><td>MQTT will not connect</td><td>Wrong port, clock not set, TLS certificate, firewall</td><td>Port 8883 on the device, 8884 in browsers; check NTP time</td></tr>
+        <tr><td>Dashboard shows nothing</td><td>Broker blocked on the network</td><td>It falls back to the simulator; or open <code>?mode=sim</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 12. Quick-start card -->
+<section id="quickstart" class="msec quick" aria-labelledby="qs-h">
+  <h2 id="qs-h"><span class="sec-n">12</span> Invigilator quick-start card</h2>
+  <ol class="qs">
+    <li>Switch on and wait for <strong>Ready</strong>.</li>
+    <li>Remove everything from the tray. Press <kbd>*</kbd> to tare.</li>
+    <li>Enter your PIN.</li>
+    <li>Key in the expected count and press <kbd>#</kbd>.</li>
+    <li>Place the bundle and wait for <strong>Stable</strong>.</li>
+    <li>Read the result:
+      <span class="qs-v ok">Green <strong>OK</strong></span>
+      <span class="qs-v bad">Red <strong>N MISSING</strong>: recount by hand, then call the exam office</span>
+      <span class="qs-v warn">Yellow <strong>check bundle</strong>: reposition and try again</span>
+    </li>
+  </ol>
+</section>
+
+<!-- 13. Differently -->
+<section id="differently" class="msec" aria-labelledby="diff-h">
+  <h2 id="diff-h"><span class="sec-n">13</span> What we would do differently</h2>
+  <p class="placeholder ph-text">[To be written after the build and tests: which limits we met, what failed, and what we would change. Keep it honest and short.]</p>
+  <ul>
+    <li>Known limits so far: weighing cannot tell <em>which</em> booklet is missing; paper moisture shifts weight by a few percent; a mixed bundle (supplementary sheets) needs a wider tolerance; sheet counting is an estimate, not an exact count.</li>
+  </ul>
+</section>
+
+<!-- 14. Credits -->
+<section id="credits" class="msec" aria-labelledby="cred-h">
+  <h2 id="cred-h"><span class="sec-n">14</span> Credits and licences</h2>
+  <ul>
+    <li>Icons: Tabler Icons (MIT). Typeface: Inter (SIL Open Font License 1.1).</li>
+    <li>Dashboard libraries: MQTT.js (MIT), Chart.js (MIT), served from this site with their licence files.</li>
+    <li>Counting practice: Mettler Toledo, “Best Practices in Piece Counting” white paper. Load-cell hookup: SparkFun guides. Library: bogde/HX711.</li>
+    <li>This manual: CC BY 4.0. Code: MIT.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="small">Exam Script Chain-of-Custody Scale · Build manual draft · Group [number]. <a href="../">Back to the project page</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
