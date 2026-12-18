@@ -4,13 +4,278 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exam Script Chain-of-Custody Scale</title>
+<meta name="description" content="CS235 IoT mini project: a load-cell scale that checks exam booklet counts at every handover, with a dashboard prototype driven by simulated records.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script defer src="assets/js/icons.js"></script>
+<script defer src="assets/data/layers.js"></script>
+<script defer src="assets/js/site.js"></script>
 </head>
 <body>
-<div class="sim-ribbon">Under construction. Simulated data only. Student coursework, not an official NUST system.</div>
-<main class="wrap" style="padding-top:48px">
-  <h1>Exam Script Chain-of-Custody Scale</h1>
-  <p>CS235 IoT mini project. The landing page, dashboard and build manual are being built.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" data-icon="scale"></span>
+      <span>Chain-of-Custody Scale</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#resources">Resources</a></li>
+        <li><a class="btn btn-primary btn-sm" href="dashboard/">Open dashboard</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="status-band" role="note" aria-label="Project status">
+  <div class="wrap status-inner">
+    <span class="status-item"><span class="badge badge-s" aria-hidden="true">S</span> <strong>Simulated:</strong> Tinkercad circuit</span>
+    <span class="status-item"><span class="badge badge-p" aria-hidden="true">P</span> <strong>Proposed:</strong> ESP32, load cell, MQTT, server</span>
+    <span class="status-item"><span data-icon="flask"></span> <strong>Dashboard:</strong> prototype with simulated data</span>
+  </div>
+</div>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">CS235 Internet of Things · mini project</p>
+        <h1>Know at which handover an exam script went missing.</h1>
+        <p class="lead">A load-cell scale weighs each bundle of answer booklets when it changes hands, from the exam hall to the exam office, to the faculty and back. It compares the count with what the invigilator keyed in and shows <strong>OK</strong>, <strong>N MISSING</strong> or <strong>CHECK BUNDLE</strong> on the spot.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="dashboard/"><span data-icon="layout-dashboard"></span> Open the dashboard</a>
+          <a class="btn" href="manual/"><span data-icon="book"></span> Build manual</a>
+        </div>
+        <p class="small muted">The dashboard is a prototype driven by <strong>simulated records</strong>. It is not connected to the Tinkercad circuit.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <figure class="hero-figure">
+<!--HERO:START-->
+<svg class="hero-svg" viewBox="0 0 1000 640" role="img" aria-labelledby="hero-t hero-d" xmlns="http://www.w3.org/2000/svg">
+<title id="hero-t">Hero block diagram: Exam Script Chain-of-Custody Scale</title>
+<desc id="hero-d">Perception cards on the left (load cell and HX711 proposed; FSR stand-in and keypad simulated; tamper switch proposed) feed the Edge controller hub in the centre (simulated on an Arduino Uno; ESP32 proposed). The hub drives the LCD, LEDs and buzzer (simulated) and an offline buffer (proposed), and prints to the Serial Monitor (simulated stand-in for the network). A TLS-protected Wi-Fi and MQTT link (proposed) carries JSON records to the broker and server (proposed) and on to the dashboard (proposed), which can send alerts or configuration back. A security band runs under every layer: tamper switch, PIN or RFID, TLS, HMAC and sequence numbers, hash chain, role-based access.</desc>
+<style>
+.hero-svg text{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif}
+.hero-svg text:not([fill]){fill:#1F2937}
+.hero-svg .ct{font-size:14.5px;font-weight:600}
+.hero-svg .cs{font-size:12px;fill:#4B5563}
+.hero-svg .ht{font-size:18px;font-weight:600}
+.hero-svg .hs{font-size:13px;fill:#374151}
+.hero-svg .t{font-size:11.5px;font-weight:600}
+.hero-svg .b{font-size:11px;font-weight:700}
+</style><defs>
+<marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6B7280"/></marker>
+<marker id="as" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B45309"/></marker>
+</defs>
+<rect width="1000" height="640" fill="#fff"/>
+<path d="M210 82 C 270 82, 280 190, 328 200" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><g><rect x="237.1" y="110" width="49.8" height="20" rx="10" fill="#fff"/><text x="262" y="124" text-anchor="middle" class="t" fill="#1F2937">weight</text></g><path d="M210 182 C 260 182, 290 215, 328 222" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><path d="M210 282 C 260 282, 290 250, 328 246" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><g><rect x="230.5" y="260" width="75" height="20" rx="10" fill="#fff"/><text x="268" y="274" text-anchor="middle" class="t" fill="#1F2937">count, PIN</text></g><path d="M210 382 C 280 382, 290 288, 328 286" fill="none" stroke="#6B7280" stroke-dasharray="6 4" stroke-width="1.6" marker-end="url(#a)"/><g><rect x="225.1" y="350" width="49.8" height="20" rx="10" fill="#fff"/><text x="250" y="364" text-anchor="middle" class="t" fill="#1F2937">tamper</text></g><path d="M475 150 L 475 112" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><path d="M622 200 C 690 200, 700 82, 776 82" fill="none" stroke="#B45309" stroke-dasharray="0.1 6" stroke-linecap="round" stroke-width="2.6" marker-end="url(#as)"/><g><rect x="662.5" y="122" width="75" height="20" rx="10" fill="#fff"/><text x="700" y="136" text-anchor="middle" class="t" fill="#1F2937">JSON / TLS</text></g><path d="M880 126 L 880 186" fill="none" stroke="#6B7280" stroke-dasharray="0.1 6" stroke-linecap="round" stroke-width="2.6" marker-end="url(#a)"/><g><rect x="861.4" y="146" width="37.2" height="20" rx="10" fill="#fff"/><text x="880" y="160" text-anchor="middle" class="t" fill="#1F2937">MQTT</text></g><path d="M880 274 L 880 334" fill="none" stroke="#6B7280" stroke-dasharray="0.1 6" stroke-linecap="round" stroke-width="2.6" marker-end="url(#a)"/><g><rect x="851.95" y="294" width="56.1" height="20" rx="10" fill="#fff"/><text x="880" y="308" text-anchor="middle" class="t" fill="#1F2937">records</text></g><path d="M776 390 C 700 390, 690 300, 624 290" fill="none" stroke="#6B7280" stroke-dasharray="6 4" stroke-width="1.6" marker-end="url(#a)"/><g><rect x="661.9" y="340" width="100.2" height="20" rx="10" fill="#fff"/><text x="712" y="354" text-anchor="middle" class="t" fill="#1F2937">alert / config</text></g><path d="M360 302 L 279 372" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><path d="M409 302 L 409 372" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><path d="M539 302 L 539 372" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><path d="M590 302 L 669 372" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#a)"/><line x1="115" y1="430" x2="115" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="279" y1="460" x2="279" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="409" y1="460" x2="409" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="539" y1="460" x2="539" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="669" y1="460" x2="669" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><line x1="880" y1="430" x2="880" y2="490" stroke="#B45309" stroke-width="1.2" stroke-dasharray="2 3"/><g class="card"><rect x="20" y="40" width="190" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(34 56) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0"/><path d="M6 6l6 -1l6 1"/><path d="M12 3l0 17"/><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0"/><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0"/></g><text x="68" y="72.32" class="ct">Load cell + HX711</text><text x="34" y="100" class="cs">5 kg bar cell, 24-bit ADC</text><g><circle cx="190" cy="40" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="190" y="44" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="34" y="30" width="95.8" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="81.9" y="44" text-anchor="middle" class="t" fill="#1F2937">L1 Perception</text></g></g><g class="card"><rect x="20" y="140" width="190" height="84" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(34 156) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M6 4v4"/><path d="M6 12v8"/><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 4v10"/><path d="M12 18v2"/><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M18 4v1"/><path d="M18 9v11"/></g><text x="68" y="172.32" class="ct">FSR stand-in</text><text x="34" y="200" class="cs">Force sensor in Tinkercad</text><g><circle cx="190" cy="140" r="10" fill="#0A5C54"/><text x="190" y="144" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="34" y="130" width="95.8" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="81.9" y="144" text-anchor="middle" class="t" fill="#1F2937">L1 Perception</text></g></g><g class="card"><rect x="20" y="240" width="190" height="84" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(34 256) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8"/><path d="M6 10l0 .01"/><path d="M10 10l0 .01"/><path d="M14 10l0 .01"/><path d="M18 10l0 .01"/><path d="M6 14l0 .01"/><path d="M18 14l0 .01"/><path d="M10 14l4 .01"/></g><text x="68" y="272.32" class="ct">4x4 keypad</text><text x="34" y="300" class="cs">Expected count, PIN</text><g><circle cx="190" cy="240" r="10" fill="#0A5C54"/><text x="190" y="244" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="34" y="230" width="95.8" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="81.9" y="244" text-anchor="middle" class="t" fill="#1F2937">L1 Perception</text></g></g><g class="card"><rect x="20" y="340" width="190" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(34 356) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></g><text x="68" y="372.32" class="ct">Tamper switch</text><text x="34" y="400" class="cs">Lid / enclosure open</text><g><circle cx="190" cy="340" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="190" y="344" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="34" y="330" width="95.8" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="81.9" y="344" text-anchor="middle" class="t" fill="#1F2937">L1 Perception</text></g></g><g class="card"><rect x="380" y="30" width="190" height="80" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(394 46) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></g><text x="428" y="62.32" class="ct">Serial Monitor</text><text x="394" y="90" class="cs">Stand-in for the network</text><g><circle cx="550" cy="30" r="10" fill="#0A5C54"/><text x="550" y="34" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="394" y="20" width="89.19999999999999" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="438.6" y="34" text-anchor="middle" class="t" fill="#1F2937">L2 Transport</text></g></g><g class="card"><rect x="330" y="150" width="290" height="150" rx="18" fill="#E6F4F1" stroke="#0A5C54" stroke-width="2.5"/><g transform="translate(344 166) scale(1.25)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12"/><path d="M9 9h6v6h-6l0 -6"/><path d="M3 10h2"/><path d="M3 14h2"/><path d="M10 3v2"/><path d="M14 3v2"/><path d="M21 10h-2"/><path d="M21 14h-2"/><path d="M14 21v-2"/><path d="M10 21v-2"/></g><text x="384" y="186.4" class="ht">Edge controller</text><text x="344" y="224" class="hs">Tare · count = round(net ÷ APW)</text><text x="344" y="243" class="hs">Compare with expected count</text><text x="344" y="262" class="hs">Uno: simulated · ESP32: proposed</text><g><circle cx="600" cy="150" r="10" fill="#0A5C54"/><text x="600" y="154" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="344" y="140" width="56.199999999999996" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="372.1" y="154" text-anchor="middle" class="t" fill="#1F2937">L3 Edge</text></g></g><g class="card"><rect x="221" y="372" width="118" height="84" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(235 388) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></g><text x="269" y="404.32" class="ct">LCD</text><text x="235" y="432" class="cs">16x2 verdict</text><g><circle cx="319" cy="372" r="10" fill="#0A5C54"/><text x="319" y="376" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="235" y="362" width="23.2" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="246.6" y="376" text-anchor="middle" class="t" fill="#1F2937">L3</text></g></g><g class="card"><rect x="351" y="372" width="118" height="84" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(365 388) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/></g><text x="399" y="404.32" class="ct">LEDs</text><text x="365" y="432" class="cs">green/red/yellow</text><g><circle cx="449" cy="372" r="10" fill="#0A5C54"/><text x="449" y="376" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="365" y="362" width="23.2" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="376.6" y="376" text-anchor="middle" class="t" fill="#1F2937">L3</text></g></g><g class="card"><rect x="481" y="372" width="118" height="84" rx="14" fill="#E6F4F1" stroke="#0A5C54" stroke-width="1.5"/><g transform="translate(495 388) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></g><text x="529" y="404.32" class="ct">Buzzer</text><text x="495" y="432" class="cs">1, long, 2 beeps</text><g><circle cx="579" cy="372" r="10" fill="#0A5C54"/><text x="579" y="376" text-anchor="middle" class="b" fill="#fff">S</text></g><g><rect x="495" y="362" width="23.2" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="506.6" y="376" text-anchor="middle" class="t" fill="#1F2937">L3</text></g></g><g class="card"><rect x="611" y="372" width="118" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(625 388) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></g><text x="659" y="404.32" class="ct">Buffer</text><text x="625" y="432" class="cs">offline queue</text><g><circle cx="709" cy="372" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="709" y="376" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="625" y="362" width="23.2" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="636.6" y="376" text-anchor="middle" class="t" fill="#1F2937">L3</text></g></g><g class="card"><rect x="776" y="40" width="204" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(790 56) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18l.01 0"/><path d="M9.172 15.172a4 4 0 0 1 5.656 0"/><path d="M6.343 12.343a8 8 0 0 1 11.314 0"/><path d="M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0"/></g><text x="824" y="72.32" class="ct">Wi-Fi + MQTT</text><text x="790" y="100" class="cs">ESP32, TLS port 8883</text><g><circle cx="960" cy="40" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="960" y="44" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="790" y="30" width="89.19999999999999" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="834.6" y="44" text-anchor="middle" class="t" fill="#1F2937">L2 Transport</text></g></g><g class="card"><rect x="776" y="190" width="204" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(790 206) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2"/><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2"/><path d="M7 8l0 .01"/><path d="M7 16l0 .01"/></g><text x="824" y="222.32" class="ct">Broker + server</text><text x="790" y="250" class="cs">Node-RED, MySQL, chain check</text><g><circle cx="960" cy="190" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="960" y="194" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="790" y="180" width="95.8" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="837.9" y="194" text-anchor="middle" class="t" fill="#1F2937">L4 Processing</text></g></g><g class="card"><rect x="776" y="340" width="204" height="84" rx="14" fill="#E8F0FD" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="6 4"/><g transform="translate(790 356) scale(1)" fill="none" stroke="#1F2937" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/></g><text x="824" y="372.32" class="ct">Dashboard</text><text x="790" y="400" class="cs">Timeline, alerts, roles</text><g><circle cx="960" cy="340" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="960" y="344" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><g><rect x="790" y="330" width="102.39999999999999" height="20" rx="10" fill="#F5F6F8" stroke="#D1D5DB"/><text x="841.2" y="344" text-anchor="middle" class="t" fill="#1F2937">L5 Application</text></g></g><g><rect x="20" y="490" width="960" height="66" rx="16" fill="#FFF1DB" stroke="#B45309" stroke-width="1.5"/><g transform="translate(36 509) scale(1.1666666666666667)" fill="none" stroke="#B45309" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12l0 2.5"/></g><text x="74" y="520" class="ct" fill="#B45309">L7 Security band</text><text x="74" y="539" class="cs" fill="#B45309">optional, across every layer</text><rect x="300" y="510" width="113" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="356.5" y="527" text-anchor="middle" class="t" fill="#B45309">Tamper switch</text><rect x="423" y="510" width="92" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="469" y="527" text-anchor="middle" class="t" fill="#B45309">PIN / RFID</text><rect x="525" y="510" width="43" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="546.5" y="527" text-anchor="middle" class="t" fill="#B45309">TLS</text><rect x="578" y="510" width="92" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="624" y="527" text-anchor="middle" class="t" fill="#B45309">HMAC + seq</text><rect x="680" y="510" width="92" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="726" y="527" text-anchor="middle" class="t" fill="#B45309">Hash chain</text><rect x="782" y="510" width="141" height="26" rx="13" fill="#fff" stroke="#B45309"/><text x="852.5" y="527" text-anchor="middle" class="t" fill="#B45309">Role-based access</text></g><g transform="translate(20 590)"><g><circle cx="10" cy="12" r="10" fill="#0A5C54"/><text x="10" y="16" text-anchor="middle" class="b" fill="#fff">S</text></g><text x="26" y="16" class="t">simulated in Tinkercad (solid)</text><g><circle cx="236" cy="12" r="10" fill="#fff" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="3 2.2"/><text x="236" y="16" text-anchor="middle" class="b" fill="#1F5FAE">P</text></g><text x="252" y="16" class="t">proposed only (dashed)</text><line x1="430" y1="12" x2="466" y2="12" stroke="#6B7280" stroke-width="1.6"/><text x="474" y="16" class="t">wired</text><line x1="526" y1="12" x2="562" y2="12" stroke="#6B7280" stroke-width="2.6" stroke-dasharray="0.1 6" stroke-linecap="round"/><text x="570" y="16" class="t">network</text><line x1="636" y1="12" x2="672" y2="12" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/><text x="680" y="16" class="t">optional / alert</text><line x1="784" y1="12" x2="820" y2="12" stroke="#B45309" stroke-width="2.6" stroke-dasharray="0.1 6" stroke-linecap="round"/><text x="828" y="16" class="t">security-protected</text></g>
+</svg>
+<!--HERO:END-->
+        <figcaption><strong>Figure 1.</strong> Block diagram. Solid teal cards with a filled <span class="badge badge-s" aria-hidden="true">S</span> are simulated in Tinkercad; dashed blue cards with an outlined <span class="badge badge-p" aria-hidden="true">P</span> are proposed only. Security runs as a band under every layer. <a href="assets/diagrams/hero.svg">Open the SVG</a>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="problem" class="section">
+    <div class="wrap">
+      <h2>The problem and the idea</h2>
+      <div class="grid-3">
+        <article class="card info-card">
+          <span class="info-icon" data-icon="alert-triangle"></span>
+          <h3>Problem</h3>
+          <p>Exam bundles pass through several hands before marking. Each handover is a signature on paper. When a script is lost, it is found out late, and nobody can say at which step it disappeared. A lost script can mean a re-exam.</p>
+        </article>
+        <article class="card info-card">
+          <span class="info-icon" data-icon="scale"></span>
+          <h3>Solution</h3>
+          <p>Weigh the bundle at every handover. The scale computes <code>count = round(net weight ÷ booklet weight)</code>, checks it against the expected count, and records the result. A drop between two handovers points to where the script went.</p>
+        </article>
+        <article class="card info-card">
+          <span class="info-icon" data-icon="files"></span>
+          <h3>Extended: loose sheets</h3>
+          <p>For reams and stacks the scale reports an <strong>estimate with an uncertainty</strong>, for example <code>EST 500 ±5</code> after a 20-sheet sample. Exact counting of a full ream by weight is not achievable, and a single missing sheet in a ream cannot be detected.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section section-tint">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n">1</span>
+          <h3><span data-icon="refresh"></span> Tare</h3>
+          <p>Clear the tray and press <kbd>*</kbd>. The scale zeroes itself.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">2</span>
+          <h3><span data-icon="keyboard"></span> Key in</h3>
+          <p>Enter the PIN, then the expected count on the keypad and press <kbd>#</kbd>.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">3</span>
+          <h3><span data-icon="scale"></span> Weigh</h3>
+          <p>Place the bundle. When the reading is stable the scale counts: 1,160 g ÷ 40 g = 29.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">4</span>
+          <h3><span data-icon="bell"></span> Verdict</h3>
+          <p>LCD, LED and buzzer show the result at once, with no network needed.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">5</span>
+          <h3><span data-icon="link"></span> Record</h3>
+          <p>Proposed: the ESP32 sends a signed JSON record; the server links it into the bundle's hash chain.</p>
+        </li>
+      </ol>
+
+      <h3 class="sub-h">The three verdicts</h3>
+      <div class="verdicts">
+        <div class="verdict v-ok"><span data-icon="circle-check" data-icon-class="ic-lg"></span><div><strong>OK</strong><span>Count matches. Green LED, one beep.</span><code class="lcd">Count 30 OK</code></div></div>
+        <div class="verdict v-bad"><span data-icon="circle-x" data-icon-class="ic-lg"></span><div><strong>N MISSING</strong><span>Fewer booklets than expected. Red LED, long beep. Recount by hand.</span><code class="lcd">1 MISSING</code></div></div>
+        <div class="verdict v-warn"><span data-icon="alert-triangle" data-icon-class="ic-lg"></span><div><strong>CHECK BUNDLE</strong><span>Empty tray, overload, negative reading or extra booklets. Yellow LED, two beeps.</span><code class="lcd">check bundle</code></div></div>
+        <div class="verdict v-est"><span data-icon="files" data-icon-class="ic-lg"></span><div><strong>EST n ± u</strong><span>Sheet mode (extended, proposed): an estimate with a 95 % uncertainty.</span><code class="lcd">EST 500 +/-5</code></div></div>
+      </div>
+
+      <h3 class="sub-h">The custody chain</h3>
+      <ol class="custody" aria-label="Custody chain of one bundle">
+        <li><span data-icon="school"></span><strong>Exam hall</strong><span class="small muted">invigilator weighs and seals</span></li>
+        <li><span data-icon="building"></span><strong>Exam office</strong><span class="small muted">received and checked</span></li>
+        <li><span data-icon="users"></span><strong>Faculty</strong><span class="small muted">collected for marking</span></li>
+        <li><span data-icon="building"></span><strong>Exam office</strong><span class="small muted">returned after marking</span></li>
+      </ol>
+      <p class="small muted">Each arrow is a weighing. If the count is 40 at the office and 39 at the faculty, the dashboard highlights that handover.</p>
+    </div>
+  </section>
+
+  <section id="architecture" class="section">
+    <div class="wrap">
+      <h2>The 7-layer architecture</h2>
+      <p class="muted">No single IoT architecture is standard. We use the course's seven layers, which map onto the Cisco / IoT World Forum model, and show security as a band across all layers. Optional layers are in grey.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="7-layer architecture table, scrolls sideways on small screens">
+        <table class="layers">
+          <caption class="visually-hidden">Seven layers with purpose, components, data, decisions and simulated or proposed status</caption>
+          <thead>
+            <tr><th scope="col">Layer</th><th scope="col">Purpose</th><th scope="col">In our project</th><th scope="col">Data handled</th><th scope="col">Decisions / actions</th><th scope="col">S / P</th></tr>
+          </thead>
+          <tbody id="layer-rows">
+            <tr><td colspan="6">The table needs JavaScript. The same table is in <code>docs/ARCHITECTURE.md</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Website note: layer 5 is proposed. The <a href="dashboard/">dashboard prototype</a> runs on simulated records and, in the browser, also plays the layer-4 role of checking HMAC, sequence numbers and the hash chain.</p>
+    </div>
+  </section>
+
+  <section id="legend" class="section section-tint">
+    <div class="wrap">
+      <h2>Simulated vs proposed</h2>
+      <div class="grid-3">
+        <div class="card card-s legend-card">
+          <p class="legend-head"><span class="badge badge-s" aria-hidden="true">S</span> Simulated</p>
+          <p>Built and tested in Tinkercad: Arduino Uno, a force sensor (FSR) standing in for the load cell, 4x4 keypad, 16x2 LCD, three LEDs, buzzer and the Serial Monitor. <strong>Solid</strong> borders, <strong>filled</strong> badge.</p>
+        </div>
+        <div class="card card-p legend-card">
+          <p class="legend-head"><span class="badge badge-p" aria-hidden="true">P</span> Proposed</p>
+          <p>Designed but not built: ESP32, load cell + HX711, Wi-Fi, MQTT over TLS, broker, Node-RED, MySQL, tamper switch, RFID. <strong>Dashed</strong> borders, <strong>outlined</strong> badge.</p>
+        </div>
+        <div class="card card-sec legend-card">
+          <p class="legend-head"><span data-icon="shield-lock"></span> Security</p>
+          <p>A band across every layer, never a single box: tamper switch, PIN, TLS, HMAC and sequence numbers, hash-chained log, role-based access.</p>
+        </div>
+      </div>
+      <div class="legend legend-lines" aria-label="Connector styles">
+        <span class="legend-item"><span class="legend-line" aria-hidden="true"></span> wired / on-device</span>
+        <span class="legend-item"><span class="legend-line dotted" aria-hidden="true"></span> network (Wi-Fi, MQTT)</span>
+        <span class="legend-item"><span class="legend-line dashed" aria-hidden="true"></span> optional, alert or control</span>
+        <span class="legend-item"><span class="legend-line dotted sec" aria-hidden="true"></span> security-protected (TLS)</span>
+      </div>
+      <p class="small muted">Colour is never the only signal: line style and badge shape carry the same meaning, so the diagrams still read in greyscale.</p>
+    </div>
+  </section>
+
+  <section id="resources" class="section">
+    <div class="wrap">
+      <h2>Resources</h2>
+      <div class="grid-3 resources">
+        <a class="card res-card" href="dashboard/">
+          <span class="info-icon" data-icon="layout-dashboard"></span>
+          <h3>Dashboard prototype</h3>
+          <p>Simulator control panel, live gauge and verdict, custody timeline, alerts, hash-chain verifier, MQTT with offline fallback.</p>
+          <span class="res-go">Open <span data-icon="arrow-right"></span></span>
+        </a>
+        <a class="card res-card" href="manual/">
+          <span class="info-icon" data-icon="book"></span>
+          <h3>Build manual</h3>
+          <p>Parts, wiring, calibration, testing, troubleshooting and the invigilator quick-start card. Prints to PDF.</p>
+          <span class="res-go">Open <span data-icon="arrow-right"></span></span>
+        </a>
+        <div class="card res-card placeholder-card">
+          <span class="info-icon" data-icon="cpu"></span>
+          <h3>Tinkercad circuit</h3>
+          <p class="placeholder">Placeholder: the Tinkercad share link goes here once the circuit is final.</p>
+          <span class="res-go muted">Coming soon</span>
+        </div>
+        <div class="card res-card placeholder-card">
+          <span class="info-icon" data-icon="file-text"></span>
+          <h3>Report (PDF)</h3>
+          <p class="placeholder">Placeholder: the final report PDF is linked here after submission.</p>
+          <span class="res-go muted">Coming soon</span>
+        </div>
+        <div class="card res-card placeholder-card">
+          <span class="info-icon" data-icon="video"></span>
+          <h3>Demo video</h3>
+          <p class="placeholder">Placeholder: a short unlisted video of the three Tinkercad tests and the dashboard demo.</p>
+          <span class="res-go muted">Coming soon</span>
+        </div>
+        <div class="card res-card">
+          <span class="info-icon" data-icon="info-circle"></span>
+          <h3>Project documents</h3>
+          <p>Architecture, data model, simulated-vs-proposed rule, privacy policy and the 3-minute demo script live in the repository's <code>docs/</code> folder.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" class="section section-tint">
+    <div class="wrap team">
+      <div>
+        <h2>Team</h2>
+        <p><strong>Group <span class="placeholder-inline">[number]</span></strong>, CS235 Internet of Things. Member names are left out until each member agrees.</p>
+      </div>
+      <div class="card notice">
+        <p class="legend-head"><span data-icon="info-circle"></span> Notice</p>
+        <ul>
+          <li>Student coursework. <strong>Not an official NUST system</strong>, and not endorsed by NUST.</li>
+          <li><strong>No real data.</strong> Every record on this site is simulated. Bundle IDs look like <code>DEMO-0007</code>.</li>
+          <li>The dashboard's live mode uses a free public MQTT broker. Anyone can read it, so it only ever carries fake data.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
 </main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p><strong>Exam Script Chain-of-Custody Scale</strong></p>
+      <p class="small">Code: MIT. Text, diagrams and manual: CC BY 4.0.</p>
+    </div>
+    <div>
+      <p class="small"><strong>Credits.</strong> Icons: Tabler Icons (MIT). Typeface: Inter (SIL OFL 1.1). Dashboard libraries: MQTT.js (MIT), Chart.js (MIT). All are served from this site, with their licence files.</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
