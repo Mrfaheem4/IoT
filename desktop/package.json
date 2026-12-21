@@ -1,0 +1,41 @@
+{
+  "name": "custody-scale-desktop",
+  "productName": "Custody Scale",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop app for the Exam Script Chain-of-Custody Scale: dashboard plus the Velxio simulated sensor.",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n vite,app \"vite\" \"wait-on tcp:127.0.0.1:5174 && electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "dist": "vite build && electron-builder --win portable"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "lucide-react": "^1.94.0",
+    "mqtt": "^5.18.0",
+    "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.2",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "edu.cs235.custodyscale",
+    "productName": "Custody Scale",
+    "directories": { "output": "release" },
+    "files": ["dist/**", "electron/**", "package.json"],
+    "extraResources": [{ "from": "../firmware/velxio", "to": "velxio" }]
+  }
+}
