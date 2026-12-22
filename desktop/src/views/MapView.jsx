@@ -3,7 +3,7 @@ import { useStore } from '../lib/store.js';
 
 /* Schematic only: generic school labels, no real campus map. Everything here is proposed, so boxes are dashed. */
 const SCHOOLS = [
-  { x: 24, y: 24, name: 'School A', hall: ['SIM-HALL', 'VELXIO-ESP32'], fac: ['SIM-FACULTY'] },
+  { x: 24, y: 24, name: 'School A', hall: ['SIM-HALL', 'VELXIO-ESP32', 'VELXIO-PRO'], fac: ['SIM-FACULTY'] },
   { x: 24, y: 324, name: 'School B' }, { x: 716, y: 24, name: 'School C' }, { x: 716, y: 324, name: 'School D' }
 ];
 

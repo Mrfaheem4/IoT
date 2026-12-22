@@ -87,10 +87,14 @@ node simulations/velxio/e2e.js --runs 2
 ```bash
 node simulations/velxio/e2e-in-app.js
 ```
+```bash
+node simulations/velxio/e2e-floating.js
+```
 
 The first command runs four groups, two at a time, in about 3 minutes per run. Use `--group booklet|handover|paper|security` for one
 and `--desktop <dir>` for another copy of the app. The second needs the redesigned app (`web/desktop-teacher-ui`). It presses that app's
-own **Load the scale** button and works in its Velxio panel. Run them one after the other when they share a `node_modules`.
+own **Load the scale** button and works in its Velxio panel. The third does the same for the basic and then the advanced scale, and weighs
+while the sensor is in the floating window on the Dashboard. Run them one after the other when they share a `node_modules`.
 
 ### Results, 22 December 2026
 
@@ -101,6 +105,7 @@ own **Load the scale** button and works in its Velxio panel. Run them one after 
 | Paper types: question paper, answer sheet, MCQ sheet | 2 of 2 runs passed | passed |
 | Replay, edited record and made-up HMAC all rejected | 2 of 2 runs passed | passed |
 | Load, Run and weigh inside the app's own panel | 3 of 3 runs passed (latest branch commit in the last 2) | not possible |
+| Basic and advanced scale in the floating window: weigh, drag, close, weigh, reopen, no reload | 1 of 1 run passed, merged branch | not possible |
 
 The first app reports "bad HMAC" for all four genuine handover records. The redesign fixes that.
 These runs used the patched container. Before the patch, runs failed at random because the board froze.

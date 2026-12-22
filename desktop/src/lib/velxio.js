@@ -43,14 +43,14 @@ export function reloadVelxio() {
 }
 
 export async function loadProject() {
-  const { prefix, panel } = store.get();
+  const { prefix, panel, sensor } = store.get();
   if (!view || !panel.ready) return;
   setPanel({ loading: true, message: { kind: 'info', text: 'Loading the scale into Velxio' } });
-  const res = await velxioApi.loadIntoVelxio(view.getWebContentsId(), prefix);
+  const res = await velxioApi.loadIntoVelxio(view.getWebContentsId(), prefix, sensor.model);
   setPanel({ loading: false, message: res.ok ? { kind: 'ok', text: 'Loaded. Press Run in Velxio' } : { kind: 'bad', text: res.error || 'The project could not be loaded' } });
 }
 
 export async function saveProject() {
-  const res = await velxioApi.saveVelxioProject(store.get().prefix);
+  const res = await velxioApi.saveVelxioProject(store.get().prefix, store.get().sensor.model);
   if (res.ok) toast(`Saved to ${res.path}`);
 }

@@ -4,7 +4,7 @@ import { Page, Segment, Result, Count, Simulated, icon, fmtG, fmtTime, tone } fr
 import { useStore, setSensor, can } from '../lib/store.js';
 import { STAGE_LABELS, isVelxio } from '../lib/core.js';
 import { appInfo } from '../lib/native.js';
-import { loadProject, saveProject, reloadVelxio } from '../lib/velxio.js';
+import { loadProject, saveProject, reloadVelxio, setPanel } from '../lib/velxio.js';
 import * as sim from '../lib/sim.js';
 
 /* Reserves the space for the sensor. The sensor itself lives in SensorHost, which covers this box
@@ -28,21 +28,34 @@ function Slot() {
   return <div ref={ref} className="min-h-0 min-w-0" data-testid="sensor-slot" />;
 }
 
+function AdvancedSteps() {
+  return (
+    <ol className="list-decimal space-y-2 pl-5 text-fg2 marker:text-fg3">
+      <li>Load the scale. This replaces the project open in Velxio</li>
+      <li>Press Run in Velxio and wait until the display shows the handover</li>
+      <li>Set both the mass and thickness knobs. 30 answer booklets are 1,200 g and 27 mm</li>
+      <li>Turn the label knob and press the blue button to scan a bundle label, or type the count yourself</li>
+      <li>Press <kbd className="code">#</kbd> to weigh and send. The next handover follows by itself. <kbd className="code">D</kbd> then <kbd className="code">1</kbd> changes the paper type, <kbd className="code">B</kbd> starts a new bundle. Hold each key until the display changes</li>
+    </ol>
+  );
+}
+
 function VelxioSteps() {
-  const { panel, prefix, role } = useStore();
-  const m = panel.message;
+  const { panel, prefix, role, sensor } = useStore();
+  const m = panel.message, advanced = sensor.model === 'advanced';
   const [has, setHas] = useState({});
   useEffect(() => { appInfo().then((i) => setHas(i.controls || {})); }, []);
   return (
     <section>
       <h2 className="mb-3 text-base">Use the Velxio sensor</h2>
-      <ol className="list-decimal space-y-2 pl-5 text-fg2 marker:text-fg3">
+      <div className="mb-4"><Segment label="Scale model" value={sensor.model} onChange={(v) => { setSensor({ model: v }); setPanel({ message: null }); }} options={[['basic', 'Basic'], ['advanced', 'Advanced']]} /></div>
+      {advanced ? <AdvancedSteps /> : <ol className="list-decimal space-y-2 pl-5 text-fg2 marker:text-fg3">
         <li>Load the scale. This adds the ESP32, load cell, keypad and display with this app's topic</li>
         <li>Press Run in Velxio and wait until the display shows the handover</li>
         <li>{has.knob ? 'Turn the load knob to set the weight, from 0 to 6,000 g' : 'Click the load cell and set the weight'}</li>
         {has.paperKeys && <li>On the keypad, choose the paper type: <kbd className="code">1</kbd> to <kbd className="code">6</kbd>, then <kbd className="code">D</kbd></li>}
         <li>Type the expected count on the keypad, then <kbd className="code">#</kbd> to weigh and send. <kbd className="code">*</kbd> tares, <kbd className="code">A</kbd> is the next handover, <kbd className="code">B</kbd> a new bundle. Hold each key until the display changes</li>
-      </ol>
+      </ol>}
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="btn btn-primary" disabled={!panel.ready || panel.loading || !can(role, 'sim')} onClick={loadProject}><Upload {...icon} />Load the scale</button>
         <button className="btn" disabled={panel.status === 'none'} onClick={saveProject}><Download {...icon} />Save .vlx</button>

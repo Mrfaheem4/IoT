@@ -9,6 +9,8 @@ The extra checks can only turn a verdict into `CHECK`. They never turn a doubt i
 
 ## Run it
 
+In the desktop app: **Sensor**, **Advanced**, **Load the scale**, then go to step 3. Without the app:
+
 1. `node make-vlx.js ecs-demo-<10 hex> > ecs-scale-pro.vlx`, with the prefix the desktop app shows.
 2. In Velxio: File > Import project, close the "Start a new project" box, press Run.
 3. Knobs: `mass` (1 g steps), `gauge` (thickness, 0.1 mm steps), `posx`/`posy` (where the bundle lies), `label`

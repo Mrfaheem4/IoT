@@ -19,9 +19,17 @@ function velxioDir() {
   return !app.isPackaged ? path.join(__dirname, '..', '..', 'firmware', 'velxio') : path.join(process.resourcesPath, 'velxio');
 }
 
-function writeVlx(prefix) {
-  const { buildVlx } = require(path.join(velxioDir(), 'make-vlx.js'));
-  const file = path.join(app.getPath('userData'), 'ecs-scale-esp32.vlx');
+// The two simulated scales in firmware/velxio.
+const MODELS = {
+  basic: { builder: 'make-vlx.js', file: 'ecs-scale-esp32.vlx' },
+  advanced: { builder: path.join('ecs_scale_pro', 'make-vlx.js'), file: 'ecs-scale-pro.vlx' }
+};
+const modelOf = (name) => (Object.hasOwn(MODELS, name) ? MODELS[name] : MODELS.basic);
+
+function writeVlx(prefix, name) {
+  const model = modelOf(name);
+  const { buildVlx } = require(path.join(velxioDir(), model.builder));
+  const file = path.join(app.getPath('userData'), model.file);
   const project = buildVlx(prefix);
   fs.writeFileSync(file, JSON.stringify(project, null, 2));
   return { file, parts: project.components.map((c) => c.id) };
@@ -146,11 +154,11 @@ ipcMain.handle('velxio:probe', async (_e, input) => {
 });
 
 // Save the Velxio project with this app's topic prefix, for a manual import.
-ipcMain.handle('velxio:save', async (_e, prefix) => {
-  const { file: src } = writeVlx(prefix);
+ipcMain.handle('velxio:save', async (_e, prefix, model) => {
+  const { file: src } = writeVlx(prefix, model);
   const { canceled, filePath } = await dialog.showSaveDialog({
     title: 'Save the scale project for Velxio',
-    defaultPath: path.join(app.getPath('documents'), 'ecs-scale-esp32.vlx'),
+    defaultPath: path.join(app.getPath('documents'), modelOf(model).file),
     filters: [{ name: 'Velxio project', extensions: ['vlx'] }]
   });
   if (canceled || !filePath) return { ok: false };
@@ -161,10 +169,10 @@ ipcMain.handle('velxio:save', async (_e, prefix) => {
 // Load the project straight into the Velxio panel: set the file on Velxio's own
 // "Import project" input through the DevTools protocol (the same as picking it
 // in the file dialog).
-ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
+ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix, model }) => {
   const wc = webContents.fromId(webContentsId);
   if (!wc || wc.getType() !== 'webview' || !sameOrigin(wc.getURL(), velxio.origin)) return { ok: false, error: 'Velxio panel not ready' };
-  const { file, parts } = writeVlx(prefix);
+  const { file, parts } = writeVlx(prefix, model);
   const dbg = wc.debugger;
   let attached = false;
   try {

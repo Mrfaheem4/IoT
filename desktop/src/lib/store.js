@@ -27,7 +27,7 @@ let state = {
   types: papers.defaultTypes(),
   records: [],          // teacher records
   editing: null,        // open record form: { draft, id }
-  sensor: { source: 'velxio', started: false, open: true, float: null, slot: null },
+  sensor: { source: 'velxio', model: 'basic', started: false, open: true, float: null, slot: null },
   toast: null,
   saveError: null
 };
@@ -43,7 +43,7 @@ export function useStore(selector = (s) => s) { return selector(useSyncExternalS
 const PARTS = {
   papers: () => ({ version: 1, types: state.types, records: state.records }),
   custody: () => ({ version: 1, bundles: state.order.map((id) => state.bundles[id]), alerts: state.alerts, rejected: state.rejected, selected: state.selected, lastSeq: ctx.lastSeq }),
-  settings: () => ({ version: 1, role: state.role, beep: state.beep, sensor: { source: state.sensor.source, float: state.sensor.float } })
+  settings: () => ({ version: 1, role: state.role, beep: state.beep, sensor: { source: state.sensor.source, model: state.sensor.model, float: state.sensor.float } })
 };
 const timers = {};
 function persist(name, now = false) {

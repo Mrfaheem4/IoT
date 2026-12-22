@@ -19,7 +19,7 @@ export const STAGES = schema.STAGES;
 export const STAGE_LABELS = schema.STAGE_LABELS;
 export const SHORT = { hall: 'Hall', office_in: 'Office', faculty: 'Faculty', office_out: 'Return' };
 export const isVelxio = (scaleId) => /^VELXIO/.test(scaleId || '');
-export const scaleName = (id) => (isVelxio(id) ? 'Velxio ESP32' : /^SIM-/.test(id || '') ? 'Built-in simulator' : id || 'Scale');
+export const scaleName = (id) => (id === 'VELXIO-PRO' ? 'Velxio advanced scale' : isVelxio(id) ? 'Velxio ESP32' : /^SIM-/.test(id || '') ? 'Built-in simulator' : id || 'Scale');
 
 export const BROKERS = [
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },

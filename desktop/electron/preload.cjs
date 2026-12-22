@@ -13,6 +13,6 @@ contextBridge.exposeInMainWorld('desktop', {
   velxioGet: () => ipcRenderer.invoke('velxio:get'),
   velxioSet: (url) => ipcRenderer.invoke('velxio:set', url),
   velxioProbe: (url) => ipcRenderer.invoke('velxio:probe', url),
-  saveVelxioProject: (prefix) => ipcRenderer.invoke('velxio:save', prefix),
-  loadIntoVelxio: (webContentsId, prefix) => ipcRenderer.invoke('velxio:load', { webContentsId, prefix })
+  saveVelxioProject: (prefix, model) => ipcRenderer.invoke('velxio:save', prefix, model),
+  loadIntoVelxio: (webContentsId, prefix, model) => ipcRenderer.invoke('velxio:load', { webContentsId, prefix, model })
 });
