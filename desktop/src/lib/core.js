@@ -21,10 +21,9 @@ export const SHORT = { hall: 'Hall', office_in: 'Office', faculty: 'Faculty', of
 export const isVelxio = (scaleId) => /^VELXIO/.test(scaleId || '');
 export const scaleName = (id) => (id === 'VELXIO-PRO' ? 'Velxio advanced scale' : isVelxio(id) ? 'Velxio ESP32' : /^SIM-/.test(id || '') ? 'Built-in simulator' : id || 'Scale');
 
-export const BROKERS = [
-  { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
-  { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' }
-];
+// The Velxio sketches publish to this broker only, so there is no fallback: on another broker
+// the app would look connected and never receive a reading.
+export const BROKER = { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' };
 
 function randomHex(n) {
   const b = new Uint8Array(Math.ceil(n / 2));

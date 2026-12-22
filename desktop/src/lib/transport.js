@@ -1,13 +1,16 @@
-/* MQTT over secure WebSockets to a public broker (HiveMQ, then EMQX).
+/* MQTT over secure WebSockets to a public broker, the same one the sketch uses.
    The app subscribes to <prefix>/v1/#. The Velxio ESP32 publishes to the same
    prefix over plain MQTT; the broker connects the two. Nothing is retained. */
 import mqtt from 'mqtt';
-import { BROKERS, randomHex } from './core.js';
+import { BROKER, randomHex } from './core.js';
 import { store, ingestRecord } from './store.js';
 
 let client = null;
-let brokerIndex = 0;
 let retryTimer = null;
+
+// HiveMQ's public broker often needs 6 to 8 seconds to accept a connection.
+const CONNECT_TIMEOUT = 20000;
+const RETRY_DELAY = 3000;
 
 function setConn(conn) { store.set((s) => ({ conn: { ...s.conn, ...conn } })); }
 
@@ -15,21 +18,22 @@ export function topicFor(scaleId) { return `${store.get().prefix}/v1/scale/${sca
 
 export function connect() {
   disconnect();
-  const b = BROKERS[brokerIndex % BROKERS.length];
-  setConn({ status: 'connecting', broker: b.name, reason: null });
-  const c = mqtt.connect(b.url, {
+  setConn({ status: 'connecting', broker: BROKER.name, reason: null });
+  const c = mqtt.connect(BROKER.url, {
     clientId: 'ecs-desktop-' + randomHex(8),
-    connectTimeout: 5000,
+    connectTimeout: CONNECT_TIMEOUT,
     reconnectPeriod: 0,
     clean: true
   });
   client = c;
-  const giveUp = setTimeout(() => { if (c === client && !c.connected) fail('timeout'); }, 6000);
+  const giveUp = setTimeout(() => { if (c === client && !c.connected) fail('timeout'); }, CONNECT_TIMEOUT + 1000);
 
   c.on('connect', () => {
     clearTimeout(giveUp);
     c.subscribe(`${store.get().prefix}/v1/#`, { qos: 0 }, (err) => {
-      setConn(err ? { status: 'error', reason: err.message } : { status: 'live', broker: b.name, url: b.url });
+      if (c !== client) return;
+      if (err) fail(err.message);
+      else setConn({ status: 'live', broker: BROKER.name, url: BROKER.url });
     });
   });
   c.on('message', (topic, payload) => {
@@ -39,17 +43,16 @@ export function connect() {
     ingestRecord(rec, 'mqtt');
   });
   c.on('error', (e) => { if (c === client) fail(e.message); });
-  c.on('close', () => { if (c === client && store.get().conn.status === 'live') fail('connection closed'); });
+  c.on('close', () => { if (c === client) fail('connection closed'); });
 
   function fail(reason) {
     clearTimeout(giveUp);
     try { c.end(true); } catch { /* ignore */ }
     if (c !== client) return;
     client = null;
-    brokerIndex++;
     setConn({ status: 'offline', reason });
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(connect, brokerIndex % BROKERS.length === 0 ? 15000 : 500);
+    retryTimer = setTimeout(connect, RETRY_DELAY);
   }
 }
 
@@ -69,4 +72,4 @@ export function publishRecord(rec) {
 
 export function turnOff() { disconnect(); setConn({ status: 'off', reason: 'turned off' }); }
 
-export function reconnectNow() { brokerIndex = 0; connect(); }
+export function reconnectNow() { connect(); }
