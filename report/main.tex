@@ -1,0 +1,51 @@
+% Exam Script Chain-of-Custody Scale: feasibility report, CS235 IoT.
+% IEEE conference format (IEEEtran.cls, conference mode, A4).
+% Build:  pdflatex main && pdflatex main     (or upload this folder to Overleaf)
+% Names and CMS IDs: sections/00-title.tex
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{cmtt}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}  % allow links to break at hyphens
+\graphicspath{{figures/}}
+\hypersetup{pdftitle={Exam Script Chain-of-Custody Scale: A Feasibility Report},pdfsubject={CS235 Internet of Things}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\Sim}{\textbf{(S)}}      % simulated in Tinkercad
+\newcommand{\Vel}{\textbf{(V)}}      % simulated in Velxio (extra)
+\newcommand{\Prop}{\textbf{(P)}}     % proposed only
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Rs}{Rs~}
+\newcommand{\blank}[1]{\underline{\hspace{#1}}}
+
+\lstset{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,commentstyle=\itshape,
+  frame=lines,framesep=3pt,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  captionpos=b,abovecaptionskip=5pt}
+
+\begin{document}
+\input{sections/00-title}
+\input{sections/01-introduction}
+\input{sections/02-solution}
+\input{sections/03-components-cost}
+\input{sections/04-architecture}
+\input{sections/05-system-design}
+\input{sections/06-tinkercad}
+\input{sections/07-testing}
+\input{sections/08-connected-system}
+\input{sections/08b-software}
+\input{sections/09-feasibility}
+\input{sections/10-limitations}
+\input{sections/11-conclusion}
+\input{sections/acknowledgment}
+\input{sections/references}
+\end{document}

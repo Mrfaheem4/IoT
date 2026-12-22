@@ -14,7 +14,7 @@ chain a booklet went missing.
 | Tinkercad circuit (Arduino Uno, FSR standing in for the load cell, keypad, LCD, LEDs, buzzer) | Simulated | **S** |
 | ESP32, load cell + HX711, Wi-Fi, MQTT over TLS, server (Node-RED + MySQL) | Proposed, not built | **P** |
 | Website dashboard (this repo, `web/dashboard/`) | Prototype driven by **simulated records** | prototype |
-| Report PDF | Placeholder, added before submission | |
+| Report PDF (`report/main.pdf`) | IEEE conference format; names, CMS IDs and share link still to fill in | |
 
 ## Quick links
 
@@ -25,7 +25,7 @@ chain a booklet went missing.
 | Dashboard | `web/dashboard/index.html` |
 | Build manual (prints to PDF) | `web/manual/index.html` |
 | Tinkercad share link | *Placeholder* |
-| Report PDF | *Placeholder* |
+| Report PDF | `report/main.pdf` |
 | Demo video | *Placeholder* |
 
 ## The idea in five lines
@@ -147,9 +147,9 @@ From then on every push to `main` deploys automatically, and every other branch 
 | `web/assets/vendor/` | MQTT.js and Chart.js, vendored with their licence files |
 | `tests/` | `node --test` tests for the counting rule and the hash chain, plus test vectors |
 | `docs/` | Architecture, data model, simulated-vs-proposed rule, privacy policy, demo script, contributing |
-| `firmware/` | Tinkercad sketch (to be added) and the proposed ESP32 sketch |
+| `firmware/` | Tinkercad sketch with its circuit notes, and the proposed ESP32 sketch |
 | `simulations/` | Simulator exports and screenshots (to be added) |
-| `report/` | Report source and final PDF (to be added) |
+| `report/` | IEEE-format report: `main.tex`, `sections/`, `figures/` and the built `main.pdf` |
 | `diagrams/` | Editable diagram sources (to be added) |
 
 ## Data and privacy

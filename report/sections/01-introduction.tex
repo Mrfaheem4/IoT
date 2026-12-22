@@ -1,0 +1,27 @@
+\section{Introduction and Problem Statement}\label{sec:intro}
+
+\subsection{Background}
+Written examinations still depend on paper answer booklets. Between the exam hall and the final mark, a bundle of booklets is handed from one person to the next several times. This sequence of handovers is the bundle's \emph{chain of custody}. Institutions protect it with written procedures. The National Defence University, for example, has a standing procedure for printing, issuing and disposing of answer sheets, with sealed packets and named responsibility at each step~\cite{ndu-sop}.
+
+Failures still happen. Allama Iqbal Open University lost a bundle of answer sheets and asked the affected students to sit the examination again~\cite{dawn-aiou}. In Rawalpindi, solved answer booklets of a secondary school examination were stolen, and two board officials faced an inquiry~\cite{ssc-tribune}. In 2024, answer sheets at the Federal Board were found to have been swapped~\cite{fbise-dawn}. These cases show that custody failures are costly. They do not show that counting alone would have prevented them.
+
+\subsection{Problem Statement}
+\textbf{Exam staff have no fast, objective way to check the number of scripts at each handover, and no shared record of who held a bundle when a script went missing.} Counting 30 to 50 booklets by hand is slow and easy to get wrong. If a script is lost, the student may face a re-examination, and the examinations office has little evidence to investigate.
+
+NUST's internal handover procedure was not found in a public source. This report therefore assumes three handovers:
+\begin{enumerate}
+\item exam hall to examinations office;
+\item examinations office to the faculty member who marks;
+\item faculty member back to the examinations office.
+\end{enumerate}
+
+\subsection{Objectives}
+\begin{enumerate}
+\item Check the number of booklets in a bundle at each handover without opening it, with a target of under two minutes.
+\item Give a clear local result that works with no network.
+\item Record the location, time, person and count of each handover in a log that shows tampering (proposed).
+\item Show the examinations office at which handover the count dropped (proposed).
+\end{enumerate}
+
+\subsection{Related Work}
+Counting parts by weight is normal industrial practice. A counting scale divides the net weight by an average piece weight, which is found by weighing a hand-counted sample~\cite{mt-wp}. Such scales count, but they do not keep a custody record. The closest exam system we found uses RFID and an ESP32 to record attendance and script submission~\cite{uthm}. Blockchain has also been proposed for administering university examinations~\cite{arxiv-exam}. In a limited search we found no system that joins a weight-based count to a custody record at each handover, which is what this project proposes.

@@ -1,0 +1,30 @@
+\title{Exam Script Chain-of-Custody Scale:\\ A Feasibility Report}
+
+% ---- Fill in: replace each \blank{...} with the name / CMS ID ----
+\author{%
+\IEEEauthorblockN{\blank{3.6cm}}
+\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\and
+\IEEEauthorblockN{\blank{3.6cm}}
+\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\and
+\IEEEauthorblockN{\blank{3.6cm}}
+\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\linebreakand
+\IEEEauthorblockA{\textit{CS235 Internet of Things}\\
+National University of Sciences and Technology (NUST), Pakistan}
+}
+% ------------------------------------------------------------------
+
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\maketitle
+
+\begin{abstract}
+After an examination, bundles of answer booklets pass through several hands. If a booklet goes missing, it is hard to show at which handover it was lost. This report proposes a low-cost weighing station for each handover point. The user enters a PIN and the expected number of booklets, the scale weighs the bundle, and the controller converts the weight to a count. It then shows OK, the number missing, or a request to check the bundle, using a display, LEDs and a buzzer. The sensing, counting and alert logic was built and tested in Tinkercad Circuits on an Arduino Uno, with a force sensor standing in for the load cell. All three test conditions (correct count, one booklet missing, empty tray) gave the expected result. A desktop application shows the custody history of each bundle and was also tested with a simulated ESP32 in a second simulator, Velxio. The physical device, secure network and server are proposed: an ESP32 would send each record over Wi-Fi using MQTT with TLS to a server that keeps a tamper-evident log. One unit is estimated to cost \Rs5,400. The main limitations are that weight does not prove identity, booklet weight varies, and the simulation cannot show real weighing accuracy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet of Things, load cell, chain of custody, examination scripts, Arduino, ESP32, MQTT, Tinkercad
+\end{IEEEkeywords}

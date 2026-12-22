@@ -1,0 +1,65 @@
+\section{Seven-Layer IoT Architecture}\label{sec:arch}
+
+IoT architectures are described in several ways in the literature~\cite{arch-compare}. This report uses the seven layers given in the course. Table~\ref{tab:layers} explains each one, and Fig.~\ref{fig:block} shows how data moves between them.
+
+\begin{table*}[!t]
+\caption{Seven-Layer Architecture of the Proposed System}\label{tab:layers}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}L{19mm}YL{29mm}L{42mm}L{31mm}@{}}
+\toprule
+\textbf{Layer} & \textbf{In this project} & \textbf{Data} & \textbf{Decision or action} & \textbf{Status}\\
+\midrule
+1. Perception & A load cell with an HX711 measures the weight of the bundle. A keypad takes the PIN and expected count. A switch detects opening of the case. & Weight, PIN, expected count & None. This layer only senses. & Force sensor, keypad \Sim; HX711 \Vel; load cell, switch \Prop\\
+\addlinespace
+2. Transport & ESP32 Wi-Fi, using MQTT with TLS. In Tinkercad, the Serial Monitor only prints the record that would be sent. & One JSON record per weighing (Section~\ref{sec:connected}) & Keep unsent records and retry when the link returns. & Serial output \Sim; Wi-Fi, MQTT \Vel; TLS \Prop\\
+\addlinespace
+3. Edge & Arduino Uno in the simulation, ESP32 in the real device. Tares, finds the net weight, counts, and compares. & Net weight, count, expected count & OK: green LED. Missing: red LED. Extra, empty or out of range: yellow LED. Each has its own message and beep. & Logic and outputs \Sim; ESP32 \Vel\\
+\addlinespace
+4. Processing & An MQTT broker passes records to Node-RED, which cleans them and stores them in MySQL. & Custody records and history of each bundle & Reject altered or repeated records, remove duplicates, find a drop in count between handovers. & \Prop\\
+\addlinespace
+5. Application & A dashboard for exam staff: bundle list, custody timeline, alerts and paper records. & Records from layer 4 & Acknowledge an alert, record a hand recount, export a report. & Software prototypes on simulated records (Section~\ref{sec:software})\\
+\addlinespace
+6. Business & Not required by the brief. Fewer re-examinations and clearer responsibility. & -- & -- & \Prop\\
+\addlinespace
+7. Security & Not required by the brief. Protection across all layers, shown as the outer boundary in Fig.~\ref{fig:block}. & Keys, user roles & Refuse a wrong PIN or an unsigned record. & PIN check \Sim; the rest \Prop\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,thick,align=center,text width=25mm,minimum height=23mm,inner sep=2pt},
+  prop/.style={box,dashed},
+  obox/.style={draw,thick,align=center,text width=25mm,minimum height=9mm,inner sep=2pt},
+  lab/.style={font=\scriptsize,align=center,midway,above},
+  >={Latex[length=2mm]}]
+\node[box] (p) {\textbf{1. PERCEPTION}\\[2pt]Force sensor \Sim\\Keypad \Sim\\[2pt]\emph{Real device:}\\load cell + HX711 \Prop};
+\node[box,right=10.5mm of p] (e) {\textbf{3. EDGE}\\[2pt]Arduino Uno \Sim\\count and compare\\[2pt]\emph{Real device:}\\ESP32 \Prop};
+\node[prop,right=10.5mm of e] (t) {\textbf{2. TRANSPORT}\\[2pt]Wi-Fi\\MQTT \Vel\\with TLS \Prop};
+\node[prop,right=10.5mm of t] (s) {\textbf{4. PROCESSING}\\[2pt]MQTT broker\\Node-RED\\MySQL log\\\Prop};
+\node[prop,right=10.5mm of s] (a) {\textbf{5. APPLICATION}\\[2pt]Dashboard for exam staff\\prototype};
+\node[obox,below=6mm of e] (o) {LCD, LEDs, buzzer \Sim};
+\draw[->,thick] (p)--node[lab]{weight,\\PIN}(e);
+\draw[->,thick] (e)--node[lab,right=0mm,anchor=west,pos=.5]{result}(o);
+\draw[->,thick,dashed] (e)--node[lab]{JSON\\record}(t);
+\draw[->,thick,dashed] (t)--node[lab]{JSON\\record}(s);
+\draw[->,thick,dashed] (s)--node[lab]{history,\\alerts}(a);
+\begin{scope}[on background layer]
+\node[draw,densely dotted,very thick,inner xsep=2.5mm,inner ysep=2.5mm,fit=(p)(a)(o)] (sec) {};
+\end{scope}
+\node[anchor=south east,align=right,font=\footnotesize] at ([xshift=-2mm,yshift=1mm]sec.south east)
+ {\textbf{7. SECURITY across the whole system:} PIN \Sim; tamper switch, TLS,\\signed records, hash-chained log, user roles \Prop};
+\end{tikzpicture}
+\caption{Block diagram, from sensor to user application. Solid boxes and arrows are simulated in Tinkercad \Sim; dashed ones are not part of the Tinkercad circuit: they are proposed \Prop\ or were tried separately in Velxio \Vel. The dotted boundary shows security as protection across the system.}\label{fig:block}
+\end{figure*}
+
+\subsection{Security Across the System}
+The brief asks for security to be shown as protection across the system. The proposed measures follow the layers, an approach also used in surveys of IoT security~\cite{iot-sec-survey}:
+\begin{itemize}
+\item \textbf{Device:} a PIN for each user, a lock-out after three wrong tries, and a switch that detects opening of the case. The simulation has one demonstration PIN and no lock-out.
+\item \textbf{Network:} TLS encryption, and a signature and sequence number on each record so that false or repeated records are refused.
+\item \textbf{Server:} each stored record includes the hash of the one before it, so a later edit can be detected.
+\item \textbf{Application:} staff see only what their role needs. No student names or marks are stored.
+\end{itemize}

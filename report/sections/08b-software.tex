@@ -1,0 +1,56 @@
+\section{Software Prototypes}\label{sec:software}
+
+Two prototypes show what the Application layer could look like: a web dashboard and a desktop application. Both use simulated records and say so on every screen. Neither is connected to the Tinkercad circuit. Both use the same counting rule as the sketch.
+
+\subsection{Web Dashboard}
+The web dashboard (Fig.~\ref{fig:dashboard}) runs in a browser. It shows the custody timeline of each bundle and marks the handover where the count fell. It also checks the hash chain and rejects repeated or unsigned records. In the full system, the server would do these checks.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{dashboard}
+\caption{Web dashboard showing a bundle that lost one booklet between the examinations office and the faculty member. The records are simulated.}\label{fig:dashboard}
+\end{figure}
+
+\subsection{Desktop Application}
+The desktop application, \emph{Custody Scale}, is for teachers and exam staff. It is built with Electron, React and Tailwind CSS, and keeps its data on the user's own computer. Fig.~\ref{fig:app} shows four of its pages, and Table~\ref{tab:app} lists the main ones.
+
+\begin{table}[!t]
+\caption{Main Pages of the Desktop Application}\label{tab:app}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lY@{}}
+\toprule
+\textbf{Page} & \textbf{What the user can do}\\
+\midrule
+Dashboard & See the latest result, the handovers of a bundle and open alerts\\
+Sensor & Run the simulated ESP32 scale, or use a built-in scale\\
+Papers & Keep a record for each stack of paper, search it and export it\\
+Timeline & See every weighing of a bundle and save it as a PDF or CSV file\\
+Alerts & Acknowledge or escalate a missing booklet\\
+Integrity & Check whether any stored weighing was changed\\
+Calibration & Set the zero point and find the weight of one sheet or booklet\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\newcommand{\appshot}[2]{\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{#1}\\[0.5mm]{\footnotesize #2}\end{minipage}}
+\appshot{app-dashboard}{(a) Dashboard: one booklet lost before it reached the faculty member}\hfill
+\appshot{app-sensor}{(b) Sensor: the ESP32 scale in Velxio \Vel\ counting 30 booklets}\\[2.5mm]
+\appshot{app-papers}{(c) Papers: records for two types of paper}\hfill
+\appshot{app-integrity}{(d) Integrity: one weight was edited, so three of the four links fail}
+\caption{The \emph{Custody Scale} desktop application. All data is simulated.}\label{fig:app}
+\end{figure*}
+
+A teacher can record different kinds of paper, such as answer booklets, question papers, graph paper and loose sheets, and can add new types. Booklets are counted exactly. Loose sheets are shown as an estimate, for example ``EST 500 $\pm$5'', for the reason given in Section~\ref{sec:limits}. The application asks users not to enter student names and refuses text that looks like a roll number.
+
+When the user leaves the Sensor page, the sensor stays open in a small window that can be moved, resized and closed. The scale can then be used while looking at any other page.
+
+\subsection{Simulated ESP32 Scale \Vel}
+Tinkercad cannot simulate an ESP32, so a second version of the scale was made in Velxio~\cite{velxio}. It has an ESP32, an HX711 with a knob that sets the load, a keypad, an LCD, LEDs and a buzzer. It connects to a simulated Wi-Fi network and publishes a signed record to a public MQTT test broker. The desktop application receives the record, checks its signature and shows the result. This version uses MQTT without encryption, so TLS remains proposed.
+
+The full path was first timed in four trials with 30 booklets (1200~g), and one record never arrived. The application had a backup broker that the ESP32 does not use, and it switched to it when the main broker was slow to answer. The backup was removed and the application now waits longer. After this change, all six repeated trials delivered the record within about three seconds. A real system should also confirm each record, because MQTT messages can still be lost while the application is offline.
+
+\subsection{Software Tests}
+The desktop application passed all 15 of its automated checks, which operate the real window: weighing, finding a lost booklet, saving and exporting records, detecting an edited record, and keeping data after a restart. The shared counting rule, hash chain and broker setting are among the parts covered by a further 129 automated tests, all of which passed.
