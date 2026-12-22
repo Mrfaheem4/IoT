@@ -1,6 +1,6 @@
 # Tinkercad circuit (S, simulated)
 
-Sketch: `exam_scale_tinkercad.ino`. Share link: *to be added when the design is shared.*
+Sketch: `exam_scale_tinkercad.ino`. Share link: <https://www.tinkercad.com/things/fdVsVu6Zc2v-exam-script-custody-scale-simulated>
 
 ![Tinkercad circuit](../../simulations/screenshots/tinkercad-circuit.png)
 
