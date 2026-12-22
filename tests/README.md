@@ -3,10 +3,11 @@
 Host-side tests with Node's built-in test runner. No `npm install`, no hardware.
 
 ```powershell
-node --test tests/
+node --test tests/*.test.js
 ```
 
-Node 18 or later. The tests `require()` the exact production files from `web/dashboard/js/`
+Node 22 or later. Node 18 and 20 also work in bash, but not in PowerShell, which leaves `*` for Node to expand.
+The tests `require()` the exact production files from `web/dashboard/js/`
 (they are UMD: they work as classic browser scripts and as CommonJS modules).
 
 | File | Checks |
