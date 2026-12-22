@@ -1,0 +1,76 @@
+Output of run-in-velxio.mjs, 22 December 2026, one group per run. Simulated ESP32, fake data. count was sent to the running desktop app.
+
+booted after 54 s
+PASS  self-test passes
+      [DIAG] (not sent) {"event":"self_test","ok":true,"failed":""}
+PASS  label 1 fills in the bundle
+PASS  30 booklets are OK
+      [SCALE] answer-booklet expected=30 net=1198.7 est=29.97 sd=0.04 thick=30.0 z=-0.0 x=-1 y=-0 -> OK
+PASS  one booklet gone at the next handover
+      [SCALE] answer-booklet expected=30 net=1158.7 est=29.00 sd=0.01 thick=29.0 z=0.0 x=-1 y=-0 -> MISSING
+PASS  damaged label is refused
+PASS  120 loose sheets are an estimate
+      [SCALE] answer-sheet expected=120 net=598.8 est=120.00 sd=0.44 thick=120.3 z=-0.1 x=-1 y=-0 -> WITHIN within tolerance u95=0.9
+PASS  three sheets gone since the hall
+      [SCALE] answer-sheet expected=120 net=583.9 est=117.01 sd=0.09 thick=117.4 z=-0.1 x=-1 y=-0 -> MISSING estimate u95=0.2
+count: all passed in 93 s
+
+booted after 57 s
+PASS  bundle hanging off the tray
+      [SCALE] answer-booklet expected=30 net=1191.5 est=0.00 sd=0.00 thick=-1.0 z=0.0 x=89 y=-0 -> CHECK off centre
+PASS  four booklets swapped for metal
+      [SCALE] answer-booklet expected=30 net=1198.8 est=29.97 sd=0.04 thick=26.0 z=6.4 x=-1 y=-0 -> CHECK weight and thickness differ
+PASS  wrong paper type selected
+      [SCALE] question-paper expected=30 net=1198.7 est=119.87 sd=0.29 thick=125.6 z=-2.0 x=-1 y=-0 -> CHECK wrong paper type
+PASS  a load cell cable is cut
+      [SCALE] answer-booklet expected=30 net=869.6 est=0.00 sd=0.00 thick=-1.0 z=0.0 x=48 y=34 -> CHECK load cell fault
+PASS  case opened, then closed again
+      [SCALE] answer-booklet expected=30 net=1198.7 est=0.00 sd=0.00 thick=-1.0 z=0.0 x=-1 y=-0 -> CHECK case opened
+PASS  wrong supervisor code is refused
+PASS  supervisor clears the tamper flag
+PASS  normal again afterwards
+      [SCALE] answer-booklet expected=30 net=1198.7 est=29.97 sd=0.04 thick=30.0 z=-0.0 x=-1 y=-0 -> OK
+faults: all passed in 141 s
+
+booted after 84 s
+PASS  online weighing arrives
+      [SCALE] answer-booklet expected=30 net=1198.7 est=29.97 sd=0.04 thick=30.0 z=-0.0 x=-1 y=-0 -> OK
+PASS  nothing arrives while the network is cut
+      1 record(s)
+PASS  both weighings wait in flash
+PASS  both arrive afterwards, in order and signed
+      979401720 hall OK | 979401810 office_in OK | 979401880 faculty MISSING
+PASS  outbox is empty
+      0 repeat(s) refused as replay
+network: all passed in 139 s
+
+booted after 50 s
+PASS  corner calibration accepted
+      [DIAG] {"event":"corner_cal","ok":true,"correction_pct":[-1.09,0.91,-0.41,1.11]}
+PASS  corner error shrinks
+      worst error at 1000 g: 5.9 g before, 0.1 g after
+PASS  unit weight learnt from 30 counted booklets
+      [DIAG] {"event":"unit_cal","ok":true,"paper_type":"answer-booklet","n":30,"unit_g":41.006}
+calibrate: all passed in 165 s
+
+booted after 24 s
+PASS  50 booklets at 50 %RH
+      [SCALE] answer-booklet expected=50 net=1998.5 est=49.96 sd=0.06 thick=50.0 z=-0.0 x=-1 y=-0 -> OK
+PASS  49 fully damp booklets, as heavy as 50 dry ones, are not passed as 50
+      [SCALE] answer-booklet expected=50 net=1997.5 est=49.48 sd=0.25 thick=49.0 z=0.5 x=-1 y=-0 -> CHECK between two counts unit_g=40.4
+PASS  49 half damp booklets are counted as 49
+      [SCALE] answer-booklet expected=50 net=1978.5 est=49.01 sd=0.25 thick=49.0 z=0.0 x=-1 y=-0 -> MISSING  unit_g=40.4
+PASS  humidity seen by the scale
+      rh=75
+humidity: all passed in 56 s
+
+booted after 41 s
+PASS  scale tilted by 11 degrees
+      [SCALE] answer-booklet expected=30 net=1222.4 est=0.00 sd=0.00 thick=-1.0 z=0.0 x=-1 y=-0 -> CHECK scale moved
+PASS  level and tared again, one booklet gone, offline
+      [SCALE] answer-booklet expected=30 net=1158.7 est=29.00 sd=0.01 thick=29.0 z=0.0 x=-1 y=-0 -> MISSING
+PASS  the waiting record survives a restart
+      [NET] outbox holds 1 records from before
+PASS  and arrives afterwards, signed, with the time it was weighed
+      2026-12-22T12:04:28Z
+restart: all passed in 90 s

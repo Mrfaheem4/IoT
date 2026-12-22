@@ -1,0 +1,24 @@
+Answer booklets, 0-2 lost after the hall, 40000 bundles per row. Percent of weighings.
+
+| design | bundle | basic, fixed 40 g: wrong | basic, sampled unit weight: wrong | pro, hall: wrong / asks for a check | pro, later handover: wrong / asks for a check |
+|---|---|---|---|---|---|
+| full design | 10 | 0.2 | 0.0 | 0.00 / 0.3 | 0.00 / 0.2 |
+| full design | 30 | 30.8 | 3.2 | 0.00 / 1.7 | 0.00 / 4.0 |
+| full design | 50 | 54.0 | 18.5 | 0.00 / 16.3 | 0.00 / 21.2 |
+| full design | 75 | 69.0 | 35.7 | 0.00 / 37.5 | 0.00 / 41.5 |
+| full design | 99 | 76.3 | 46.9 | 0.00 / 52.6 | 0.00 / 53.5 |
+| no corner calibration | 10 | 0.1 | 0.0 | 0.00 / 0.3 | 0.00 / 0.3 |
+| no corner calibration | 30 | 30.6 | 3.4 | 0.00 / 2.3 | 0.00 / 5.6 |
+| no corner calibration | 50 | 54.4 | 18.8 | 0.00 / 19.3 | 0.00 / 26.1 |
+| no corner calibration | 75 | 69.0 | 35.3 | 0.00 / 44.4 | 0.29 / 49.4 |
+| no corner calibration | 99 | 76.0 | 47.1 | 0.12 / 65.0 | 1.24 / 63.7 |
+| no humidity sensor | 10 | 0.1 | 0.0 | 0.00 / 0.2 | 0.00 / 0.3 |
+| no humidity sensor | 30 | 30.3 | 3.5 | 0.41 / 3.0 | 2.42 / 1.8 |
+| no humidity sensor | 50 | 54.2 | 18.8 | 5.54 / 11.4 | 12.74 / 4.0 |
+| no humidity sensor | 75 | 68.6 | 35.5 | 13.04 / 20.6 | 23.76 / 6.6 |
+| no humidity sensor | 99 | 76.1 | 46.7 | 17.09 / 30.0 | 32.42 / 8.8 |
+| no bundle memory | 10 | 0.2 | 0.0 | 0.00 / 0.2 | 0.00 / 0.3 |
+| no bundle memory | 30 | 30.6 | 3.3 | 0.00 / 1.6 | 0.00 / 4.2 |
+| no bundle memory | 50 | 54.4 | 18.7 | 0.00 / 16.3 | 0.01 / 24.0 |
+| no bundle memory | 75 | 68.9 | 35.7 | 0.00 / 38.0 | 0.01 / 47.1 |
+| no bundle memory | 99 | 76.5 | 47.2 | 0.00 / 52.7 | 0.02 / 61.0 |

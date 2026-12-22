@@ -1,0 +1,9 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "QR label scanner",
+  "author": "ECS team",
+  "license": "MIT",
+  "description": "Simulated serial QR scanner (9600 baud). SEL picks which printed label is held in front of it, TRIG is the scan button.",
+  "pins": ["VCC", "GND", "TXD", "TRIG", "SEL"],
+  "attributes": []
+}
