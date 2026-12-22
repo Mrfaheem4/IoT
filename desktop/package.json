@@ -8,7 +8,7 @@
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n vite,app \"vite\" \"wait-on tcp:127.0.0.1:5174 && electron .\"",
+    "dev": "concurrently -k -n vite,app \"vite\" \"wait-on tcp:127.0.0.1:5174 && electron . --dev\"",
     "build": "vite build",
     "start": "vite build && electron .",
     "test:e2e": "vite build && node e2e/app.e2e.mjs",
