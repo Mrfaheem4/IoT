@@ -67,4 +67,6 @@ export function publishRecord(rec) {
   else setTimeout(() => ingestRecord(rec, 'loopback'), 50);
 }
 
+export function turnOff() { disconnect(); setConn({ status: 'off', reason: 'turned off' }); }
+
 export function reconnectNow() { brokerIndex = 0; connect(); }

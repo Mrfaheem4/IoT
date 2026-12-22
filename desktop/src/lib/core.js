@@ -4,18 +4,22 @@ import '@shared/rules.js';
 import '@shared/schema.js';
 import '@shared/sha256.js';
 import '@shared/hashchain.js';
+import '@shared/papers.js';
 
 const ECS = self.ECS;
 export const rules = ECS.rules;
 export const schema = ECS.schema;
 export const hashchain = ECS.hashchain;
+export const papers = ECS.papers;
 
 // Public demo key. It protects nothing; a real device keeps a per-device secret.
 export const DEMO_KEY = 'demo-only-not-secure-ecs-2026';
 
 export const STAGES = schema.STAGES;
 export const STAGE_LABELS = schema.STAGE_LABELS;
-export const VELXIO_SCALE = 'VELXIO-ESP32';
+export const SHORT = { hall: 'Hall', office_in: 'Office', faculty: 'Faculty', office_out: 'Return' };
+export const isVelxio = (scaleId) => /^VELXIO/.test(scaleId || '');
+export const scaleName = (id) => (isVelxio(id) ? 'Velxio ESP32' : /^SIM-/.test(id || '') ? 'Built-in simulator' : id || 'Scale');
 
 export const BROKERS = [
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },

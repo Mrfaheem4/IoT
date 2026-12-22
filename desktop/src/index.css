@@ -1,64 +1,108 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
-@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("./assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("./assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("./assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: block; src: url("./assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: block; src: url("./assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
 
-/* Muted palette: no pure reds or greens. Status colours are soft and always
-   come with a word or an icon, never colour alone. */
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-
-  --color-ink: #1B1D22;
-  --color-ink-2: #262930;
-  --color-glass: rgb(62 66 76 / 0.52);
-
-  --color-sage: #9DBFA6;        /* OK */
-  --color-sage-deep: #5E8A6C;
-  --color-rose: #D3A19C;        /* missing / rejected */
-  --color-rose-deep: #9E625B;
-  --color-sand: #DCC08F;        /* check / extra */
-  --color-sand-deep: #9A7B45;
-  --color-mist: #A9BCD6;        /* proposed / info */
-  --color-mist-deep: #5E7698;
-  --color-lilac: #ABA0D6;       /* charts, accent */
-  --color-clay: #D2AE8F;        /* security */
-
-  --color-lcd: #33452E;
-  --color-lcd-ink: #D4E6B5;
-
-  --radius-tile: 1.375rem;
-  --radius-panel: 1.75rem;
+@theme inline {
+  --font-sans: var(--ecs-font);
+  --font-mono: var(--ecs-mono);
+  --color-deep: var(--ecs-navy-deep);
+  --color-navy: var(--ecs-navy);
+  --color-surface: var(--ecs-surface);
+  --color-raised: var(--ecs-raised);
+  --color-raised-hover: var(--ecs-raised-hover);
+  --color-line: var(--ecs-line);
+  --color-line-strong: var(--ecs-line-strong);
+  --color-fg: var(--ecs-text);
+  --color-fg2: var(--ecs-text-2);
+  --color-fg3: var(--ecs-text-3);
+  --color-accent: var(--ecs-accent);
+  --color-on-accent: var(--ecs-on-accent);
+  --color-ok: var(--ecs-ok);
+  --color-missing: var(--ecs-missing);
+  --color-check: var(--ecs-check);
+  --color-info: var(--ecs-info);
+  --radius-control: var(--ecs-r-control);
+  --radius-card: var(--ecs-r-card);
 }
 
 @layer base {
+  :root { color-scheme: dark; }
   html, body, #root { height: 100%; }
-  body { @apply font-sans text-white antialiased; background: #23272F; overflow: hidden; }
-  ::selection { background: rgb(171 160 214 / 0.45); }
-  :focus-visible { outline: 3px solid #E9D9AE; outline-offset: 2px; }
-  input, select, button, textarea { font: inherit; }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
-  ::-webkit-scrollbar-track { background: transparent; }
+  body { @apply bg-navy font-sans text-sm text-fg antialiased; overflow: hidden; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-weight: 600; }
+  b, strong { font-weight: 600; }
+  ::selection { background: rgb(248 184 144 / 0.35); }
+  :focus-visible { outline: 2px solid var(--ecs-accent); outline-offset: 2px; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-thumb { background: var(--ecs-raised-hover); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-corner { background: transparent; }
 }
 
 @layer components {
-  .glass-panel { background: var(--color-glass); border: 1px solid rgb(255 255 255 / 0.2); backdrop-filter: blur(24px) saturate(115%); box-shadow: 0 30px 80px rgb(0 0 0 / 0.35); }
-  .tile { @apply rounded-[var(--radius-tile)] p-4 relative min-w-0; background: rgb(255 255 255 / 0.13); border: 1px solid rgb(255 255 255 / 0.2); }
-  .tile-title { @apply text-[1.15rem] font-semibold tracking-tight; }
-  .pill { @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold bg-ink text-white border border-white/10 transition; }
-  .pill:hover { @apply bg-ink-2; }
-  .pill[aria-pressed="true"], .pill.active { @apply bg-white text-ink; }
-  .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold bg-ink text-white border border-white/10 hover:bg-ink-2 disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-light { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold bg-white text-ink hover:bg-white/90 disabled:opacity-40; }
-  .field { @apply w-full rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white border border-white/10 text-center; }
-  .round-btn { @apply relative inline-flex size-9 items-center justify-center rounded-full bg-white/20 hover:bg-white/30; }
-  .muted { color: rgb(255 255 255 / 0.74); }
-  .label-s { @apply inline-flex items-center gap-1 rounded-full bg-ink/70 px-2 py-0.5 text-[0.7rem] font-semibold; }
-  .lcd { font-family: var(--font-mono); background: var(--color-lcd); color: var(--color-lcd-ink); border: 2px solid #1d2a19; box-shadow: inset 0 0 12px rgb(0 0 0 / 0.35); letter-spacing: 0.06em; }
-  .thin-table th { @apply text-left text-[0.72rem] uppercase tracking-wide font-semibold px-3 py-2; color: rgb(255 255 255 / 0.7); }
-  .thin-table td { @apply px-3 py-2 text-sm border-t border-white/10 align-top; }
+  .card { @apply min-w-0 rounded-card border border-line bg-surface p-5; }
+  .btn { @apply inline-flex h-9 flex-none items-center justify-center gap-2 whitespace-nowrap rounded-control border border-line bg-raised px-4 font-semibold text-fg; transition: background-color 140ms var(--ecs-ease), transform 140ms var(--ecs-ease); }
+  .btn:hover:not(:disabled) { @apply bg-raised-hover; }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { @apply text-fg3; opacity: 0.6; }
+  .btn-primary { @apply border-transparent bg-accent text-on-accent; }
+  .btn-primary:hover:not(:disabled) { background: var(--ecs-accent-hover); }
+  .btn-primary:disabled { @apply bg-raised text-fg3; }
+  .btn-quiet { @apply border-transparent bg-transparent text-fg2; }
+  .icon-btn { @apply inline-flex size-8 flex-none items-center justify-center rounded-control text-fg2; transition: background-color 140ms var(--ecs-ease); }
+  .icon-btn:hover:not(:disabled) { @apply bg-raised-hover text-fg; }
+  .icon-btn:disabled { opacity: 0.4; }
+  .input { @apply h-9 w-full min-w-0 rounded-control border border-line-strong bg-deep px-3 text-fg; }
+  .input::placeholder { @apply text-fg3; }
+  .input[aria-invalid="true"] { border-color: var(--ecs-missing); }
+  select.input { appearance: none; padding-right: 32px; background-repeat: no-repeat; background-position: right 10px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23BFC0C7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); }
+  .label { @apply mb-2 block text-[13px] text-fg2; }
+  .hint { @apply text-[13px] text-fg3; }
+  .err { @apply mt-2 text-[13px] text-missing; }
+  .segment { @apply inline-flex flex-none rounded-control border border-line bg-deep p-0.5; }
+  .segment button { @apply h-8 rounded-md px-3 text-fg2; transition: background-color 140ms var(--ecs-ease); }
+  .segment button[aria-pressed="true"] { @apply bg-raised-hover font-semibold text-fg; }
+  .code { @apply rounded-md bg-deep px-1.5 py-0.5 font-mono text-[12px] text-fg2; }
+  .lcd { font-family: var(--ecs-mono); background: var(--ecs-lcd); color: var(--ecs-lcd-ink); letter-spacing: 0.04em; white-space: pre; }
+
+  .table { @apply w-full border-collapse text-left; }
+  .table th { @apply h-9 whitespace-nowrap border-b border-line px-3 text-[13px] font-normal text-fg3; }
+  .table td { @apply h-11 border-b border-line px-3; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table .num { @apply text-right; }
+
+  /* The signature: what is selected gets Blender's thin peach outline. */
+  .picked { outline: 1.5px solid var(--ecs-accent); outline-offset: -1px; }
+
+  .sensor-host { position: fixed; z-index: 30; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--ecs-line); background: var(--ecs-surface); border-radius: var(--ecs-r-card); }
+  .sensor-host[data-mode="float"] { border-color: var(--ecs-line-strong); box-shadow: 0 12px 32px rgb(0 0 0 / 0.38); }
+  .sensor-host[data-mode="hidden"] { opacity: 0; pointer-events: none; }
+  .sensor-host[data-sent="true"] { outline: 1.5px solid var(--ecs-accent); outline-offset: -1px; }
+  .sensor-host[data-dragging="true"] webview { pointer-events: none; }
+  .drag-bar { cursor: grab; touch-action: none; user-select: none; }
+  .sensor-host[data-dragging="true"] .drag-bar { cursor: grabbing; }
+
+  dialog.sheet { @apply m-auto max-h-[88vh] w-[min(680px,92vw)] overflow-y-auto rounded-card border border-line-strong bg-surface p-6 text-fg; }
+  dialog.sheet::backdrop { background: rgb(15 16 24 / 0.66); }
 }
 
-input[type="range"] { accent-color: #ffffff; }
+input[type="range"] { accent-color: var(--ecs-accent); }
+input[type="checkbox"] { accent-color: var(--ecs-accent); width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Print / PDF: the current view only, dark on white, still labelled as simulated. */
+@media print {
+  :root { --ecs-navy: #fff; --ecs-surface: #fff; --ecs-raised: #f3f3f5; --ecs-navy-deep: #f3f3f5; --ecs-text: #17181d; --ecs-text-2: #3d3e46; --ecs-text-3: #55565e;
+    --ecs-line: #d3d4d9; --ecs-line-strong: #b5b6bd; --ecs-ok: #1b6b3f; --ecs-missing: #a3182b; --ecs-check: #6f5a00; --ecs-info: #1f5088; --ecs-accent: #a4552a; }
+  html, body, #root { height: auto; overflow: visible; }
+  .no-print, .sensor-host { display: none !important; }
+  .print-flow { height: auto !important; overflow: visible !important; display: block !important; }
+  .card { break-inside: avoid; margin-bottom: 16px; }
+}

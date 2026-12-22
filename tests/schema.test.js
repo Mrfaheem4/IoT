@@ -38,3 +38,41 @@ for (const [name, patch, field] of bad) {
 }
 
 test('not an object', () => assert.equal(schema.validate(null).ok, false));
+
+test.describe('optional paper fields', () => {
+  test('a record without them stays valid, and they are listed as optional', () => {
+    assert.equal(schema.validate(good).ok, true);
+    assert.deepEqual(schema.OPTIONAL_FIELDS, ['paper_type', 'unit_g']);
+    for (const f of schema.OPTIONAL_FIELDS) assert.ok(schema.FIELDS.includes(f));
+  });
+
+  test('every known paper type passes in the mode it is allowed to use', () => {
+    assert.deepEqual(schema.PAPER_TYPES.map((t) => t.slug),
+      ['answer-booklet', 'answer-sheet', 'question-paper', 'mcq-sheet', 'graph-paper', 'supplementary-sheet']);
+    for (const t of schema.PAPER_TYPES) {
+      const r = { ...good, paper_type: t.slug, unit_g: 5, mode: t.loose ? 'sheet' : 'booklet', result: t.loose ? 'WITHIN' : 'OK', u95: t.loose ? 1.2 : null };
+      assert.deepEqual(schema.validate(r), { ok: true, errors: [] }, t.slug);
+    }
+  });
+
+  test('a custom type is any lowercase slug', () => {
+    assert.equal(schema.validate({ ...good, paper_type: 'map-sheet-a3' }).ok, true);
+  });
+
+  for (const v of ['Answer-Booklet', 'answer booklet', '-x', 'x-', 'a--b', '', 'a'.repeat(33), 7, null]) {
+    test(`paper_type ${JSON.stringify(v)} is refused`, () => assert.ok(schema.validate({ ...good, paper_type: v }).errors.includes('paper_type')));
+  }
+
+  for (const v of [40, 5, 6.2, 0.1, 40.3]) {
+    test(`unit_g ${v} passes`, () => assert.equal(schema.validate({ ...good, unit_g: v }).ok, true));
+  }
+  for (const v of [0, -5, 4.99, '40', null, NaN, Infinity, 5000.1]) {
+    test(`unit_g ${String(v)} (${typeof v}) is refused`, () => assert.ok(schema.validate({ ...good, unit_g: v }).errors.includes('unit_g')));
+  }
+
+  test('an exact count of loose sheets is refused', () => {
+    const r = schema.validate({ ...good, paper_type: 'mcq-sheet', mode: 'booklet' });
+    assert.equal(r.ok, false);
+    assert.match(r.errors.join(), /sheet mode/);
+  });
+});

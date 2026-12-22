@@ -1,115 +1,68 @@
-import { useEffect, useState } from 'react';
-import { LayoutDashboard, Cpu, Route, Bell, Link2, Search, CircleHelp, User, FlaskConical } from 'lucide-react';
-import { Backdrop } from './components/ui.jsx';
-import { useStore, selectBundle } from './lib/store.js';
+import { useEffect, useRef, useState } from 'react';
+import { FlaskConical, PictureInPicture2, Settings as Gear } from 'lucide-react';
+import { useStore, go, setRole, setSensor } from './lib/store.js';
+import { ROLES } from './lib/roles.js';
 import { connect } from './lib/transport.js';
-import Overview from './views/Overview.jsx';
+import { icon } from './components/ui.jsx';
+import SensorHost from './components/SensorHost.jsx';
+import Dashboard from './views/Dashboard.jsx';
 import Sensor from './views/Sensor.jsx';
-import { Timeline, Alerts, Chain } from './views/Records.jsx';
+import Papers from './views/Papers.jsx';
+import { Timeline, Alerts, Integrity } from './views/Custody.jsx';
+import Calibration from './views/Calibration.jsx';
+import MapView from './views/MapView.jsx';
+import Settings from './views/Settings.jsx';
 
-const VIEWS = [
-  { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
-  { id: 'sensor', label: 'Sensor (Velxio)', Icon: Cpu },
-  { id: 'timeline', label: 'Timeline', Icon: Route },
-  { id: 'alerts', label: 'Alerts', Icon: Bell },
-  { id: 'chain', label: 'Chain', Icon: Link2 }
-];
+const NAV = [['dashboard', 'Dashboard', Dashboard], ['sensor', 'Sensor', Sensor], ['papers', 'Papers', Papers], ['timeline', 'Timeline', Timeline], ['alerts', 'Alerts', Alerts],
+  ['integrity', 'Integrity', Integrity], ['calibration', 'Calibration', Calibration], ['map', 'Map', MapView], ['settings', 'Settings', Settings]];
 
-function Rail({ view, go, openAlerts }) {
-  return (
-    <nav aria-label="Views" className="flex flex-none flex-col items-center gap-1.5 self-center rounded-[30px] border border-white/20 bg-white/15 px-2 py-4 backdrop-blur-xl">
-      {VIEWS.map(({ id, label, Icon }) => (
-        <button key={id} onClick={() => go(id)} aria-current={view === id ? 'page' : undefined} title={label}
-          className={`group relative flex size-12 items-center justify-center rounded-2xl transition ${view === id ? 'bg-white text-ink' : 'hover:bg-white/15'}`}>
-          <Icon size={23} strokeWidth={2} />
-          {id === 'alerts' && openAlerts > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[0.62rem] font-bold text-ink">{openAlerts}</span>}
-          <span className="pointer-events-none absolute left-14 z-20 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100">{label}</span>
-        </button>
-      ))}
-    </nav>
-  );
+function Connection() {
+  const conn = useStore((s) => s.conn);
+  const [bg, text] = { live: ['bg-ok', 'Connected'], connecting: ['border border-fg3', 'Connecting'], off: ['border border-fg3', 'MQTT off'] }[conn.status] || ['bg-check', 'Offline'];
+  return <button className="btn btn-quiet !px-2 !font-normal" onClick={() => go('settings')} title="Message broker settings" data-testid="connection"><span className={`size-2 rounded-full ${bg}`} aria-hidden="true" />{text}</button>;
 }
 
-function ConnBadge() {
-  const conn = useStore((s) => s.conn);
-  const map = {
-    live: ['bg-sage', `LIVE · ${conn.broker}`],
-    connecting: ['bg-sand', 'CONNECTING…'],
-    offline: ['bg-sand', 'OFFLINE · SIMULATOR ONLY'],
-    off: ['bg-white/50', 'MQTT OFF'],
-    error: ['bg-rose', 'BROKER ERROR']
-  };
-  const [dot, text] = map[conn.status] || map.offline;
-  return <span className="pill !py-1.5 text-xs"><span className={`size-2.5 rounded-full ${dot}`} />{text}</span>;
+function Toast() {
+  const toast = useStore((s) => s.toast);
+  const saveError = useStore((s) => s.saveError);
+  const [gone, setGone] = useState(null);
+  useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setGone(toast.id), 4000); return () => clearTimeout(t); }, [toast]);
+  const text = saveError || (toast && toast.id !== gone ? toast.text : null);
+  return <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-6" role="status" aria-live="polite">{text && <p className={`max-w-[80ch] truncate rounded-control border bg-raised px-4 py-3 ${saveError ? 'border-missing' : 'border-line-strong'}`}>{text}</p>}</div>;
 }
 
 export default function App() {
-  const [view, setView] = useState('overview');
-  const [q, setQ] = useState('');
-  const { order, bundles, selected, alerts } = useStore((s) => s);
-  const openAlerts = alerts.filter((a) => a.status === 'open').length;
-
+  const { view, role, alerts, sensor } = useStore();
+  const main = useRef(null);
+  const open = alerts.filter((a) => a.status === 'open').length;
+  const views = ROLES[role].views;
+  const View = NAV.find(([id]) => id === view)[2];
   useEffect(() => { connect(); }, []);
-
-  const find = (e) => {
-    e.preventDefault();
-    const id = order.find((x) => x.toLowerCase().includes(q.trim().toLowerCase()));
-    if (id) { selectBundle(id); setView('timeline'); setQ(''); }
-  };
+  useEffect(() => { main.current.scrollTop = 0; }, [view]);
+  const floating = sensor.started && sensor.open;
 
   return (
-    <div className="flex h-full flex-col">
-      <Backdrop />
-      <div className="mx-auto mt-3 flex w-fit max-w-[calc(100%-24px)] items-center gap-2 rounded-full border border-clay/60 bg-[#14161B]/75 px-4 py-1.5 text-[0.82rem] backdrop-blur">
-        <FlaskConical size={15} className="text-clay" />
-        <b>Simulated sensor and records.</b>
-        <span className="muted">Readings come from the Velxio simulator or the built-in simulator, not from real hardware.</span>
-      </div>
-
-      <div className="mx-auto flex min-h-0 w-full max-w-[1500px] flex-1 gap-5 px-5 pb-5 pt-3">
-        <Rail view={view} go={setView} openAlerts={openAlerts} />
-        <main className="glass-panel flex min-h-0 min-w-0 flex-1 flex-col rounded-[var(--radius-panel)] px-7 pb-5 pt-6">
-          <header className="flex flex-wrap items-center gap-4">
-            <h1 className="flex-1 text-[1.7rem] font-semibold tracking-tight">Welcome, Demo user</h1>
-            <form onSubmit={find} className="relative w-72">
-              <input value={q} onChange={(e) => setQ(e.target.value)} list="bundle-ids" placeholder="Find a bundle, e.g. VX-…"
-                className="w-full rounded-xl border border-white/25 bg-white/25 py-2 pl-3.5 pr-10 text-sm placeholder:text-white/80" aria-label="Find a bundle" />
-              <datalist id="bundle-ids">{order.map((id) => <option key={id} value={id} />)}</datalist>
-              <button className="absolute right-2 top-1/2 -translate-y-1/2" aria-label="Search"><Search size={17} /></button>
-            </form>
-            <button className="round-btn" title="How to connect the sensor" onClick={() => setView('sensor')}><CircleHelp size={18} /></button>
-            <button className="round-btn" title="Alerts" onClick={() => setView('alerts')}><Bell size={18} />
-              {openAlerts > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[0.62rem] font-bold text-ink">{openAlerts}</span>}</button>
-            <span className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-[#E9CFC4] to-[#B98F85] text-[#3A2A26]"><User size={18} /></span><b className="text-sm">Exam office</b></span>
-          </header>
-
-          <div className="mt-4 flex items-center gap-2">
-            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
-              {order.slice(0, 8).map((id) => {
-                const recs = bundles[id].records;
-                const bad = recs.some((r) => r.result === 'MISSING');
-                const warn = recs.some((r) => r.result === 'CHECK' || r.result === 'EXTRA');
-                return (
-                  <button key={id} className="pill flex-none" aria-pressed={selected === id} onClick={() => selectBundle(id)}>
-                    <span className={`size-2 rounded-full ${bad ? 'bg-rose' : warn ? 'bg-sand' : 'bg-sage'}`} aria-hidden="true" />{id}
-                    <span className="sr-only">{bad ? 'has a missing count' : warn ? 'needs a check' : 'all OK'}</span>
-                  </button>
-                );
-              })}
-              {!order.length && <span className="text-sm muted">No bundles yet: weigh one in Velxio or with the simulator.</span>}
-            </div>
-            <ConnBadge />
-          </div>
-
-          <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
-            {view === 'overview' && <Overview go={setView} />}
-            {view === 'sensor' && <Sensor />}
-            {view === 'timeline' && <Timeline />}
-            {view === 'alerts' && <Alerts go={setView} />}
-            {view === 'chain' && <Chain />}
-          </div>
-        </main>
-      </div>
+    <div className="print-flow flex h-full flex-col">
+      <header className="no-print flex h-14 flex-none items-center gap-1 border-b border-line bg-deep px-4">
+        <span className="mr-4 flex flex-none items-center gap-2 font-semibold">
+          <svg viewBox="0 0 20 20" className="size-5 text-accent" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M5 9.5h10M5.5 6.5h9M6 3.5h8M2.5 12.5h15v4h-15z" strokeLinecap="round" /></svg>Custody Scale
+        </span>
+        <nav aria-label="Views" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
+          {NAV.filter(([id]) => views.includes(id) && id !== 'settings').map(([id, label]) => (
+            <button key={id} onClick={() => go(id)} aria-current={view === id ? 'page' : undefined} className={`flex h-9 flex-none items-center gap-2 rounded-control px-3 transition-colors ${view === id ? 'bg-raised font-semibold text-fg' : 'text-fg2 hover:bg-surface hover:text-fg'}`}>
+              {label}{id === 'alerts' && open > 0 && <span className="text-accent" aria-label={`${open} open`}>{open}</span>}
+            </button>
+          ))}
+        </nav>
+        <Connection />
+        {view !== 'sensor' && views.includes('sensor') && <button className="icon-btn !size-9" aria-pressed={floating} onClick={() => setSensor(floating ? { open: false } : { started: true, open: true })} data-testid="toggle-float" aria-label={floating ? 'Close the sensor window' : 'Show the sensor window'} title={floating ? 'Close the sensor window' : 'Show the sensor window'}><PictureInPicture2 {...icon} size={18} className={floating ? 'text-accent' : ''} /></button>}
+        <button className={`icon-btn !size-9 ${view === 'settings' ? 'bg-raised text-fg' : ''}`} onClick={() => go('settings')} aria-current={view === 'settings' ? 'page' : undefined} aria-label="Settings" title="Settings"><Gear {...icon} size={18} /></button>
+        <select className="input ml-1 !w-36 flex-none" aria-label="Role view. This is not a sign-in" title="Role view. This is not a sign-in" value={role} onChange={(e) => setRole(e.target.value)}>{Object.entries(ROLES).map(([k, r]) => <option key={k} value={k}>{r.name}</option>)}</select>
+      </header>
+      <p className="flex h-8 flex-none items-center justify-center gap-2 border-b border-line bg-surface px-4 text-[13px] text-fg2"><FlaskConical {...icon} className="flex-none" /><span className="truncate"><b className="text-fg">Simulated data.</b> Readings come from the Velxio or built-in simulator, not from real hardware</span></p>
+      <main ref={main} className="print-flow min-h-0 flex-1 overflow-y-auto"><View key={view} /></main>
+      <SensorHost />
+      <Toast />
     </div>
   );
 }

@@ -162,8 +162,62 @@
     return v.result;
   }
 
+  /* ---- Reading a record that a scale already judged ---- */
+
+  function recU95(r) { return num(r.u95) ? Math.max(1, Math.ceil(r.u95 - 1e-9)) : null; }
+
+  /* The count a record carries, as text. Sheet mode always reads "EST n ±u"; without an
+     uncertainty no number is shown at all. */
+  function countText(r) {
+    if (!r || !num(r.count)) return '—';
+    if (r.mode !== 'sheet') return String(r.count);
+    var u = recU95(r);
+    return u === null ? 'EST (no uncertainty)' : 'EST ' + r.count + ' ±' + u;
+  }
+
+  /* Rebuild the scale's display from a signed record. The verdict is the device's own: it is
+     not recomputed, because the device knows its calibration and the record does not. */
+  function verdictFromRecord(r) {
+    var sheet = r.mode === 'sheet';
+    var diff = num(r.count) && num(r.expected) ? r.count - r.expected : 0;
+    var v = { mode: r.mode, result: r.result, count: num(r.count) ? r.count : null, expected: r.expected, net_g: r.net_g,
+              missing: r.result === 'MISSING' ? (r.missing || Math.max(0, -diff)) : 0,
+              extra: r.result === 'EXTRA' ? Math.max(0, diff) : 0,
+              paper_type: r.paper_type || null, unit_g: num(r.unit_g) ? r.unit_g : null,
+              reason: null, led: 'yellow', beep: 'two', lcd: ['check ' + (sheet ? 'stack' : 'bundle'), ''] };
+    var txt = countText(r);
+    if (sheet) { v.u95 = num(r.u95) ? r.u95 : null; v.u95_display = recU95(r); v.display = txt; v.k = v.missing || v.extra; }
+    var lcdEst = txt.replace('±', '+/-');
+    if (r.result === 'OK' || r.result === 'WITHIN') {
+      v.led = 'green'; v.beep = 'one';
+      v.lcd = sheet ? [lcdEst, 'within tol.'] : ['Count ' + txt + ' OK', 'Exp ' + r.expected];
+    } else if (r.result === 'MISSING') {
+      v.led = 'red'; v.beep = 'long';
+      v.lcd = sheet ? ['-' + v.k + ' SHEETS', lcdEst] : [v.missing + ' MISSING', 'Count ' + txt + '/' + r.expected];
+    } else if (r.result === 'EXTRA') {
+      v.lcd = sheet ? ['+' + v.k + ' SHEETS', lcdEst] : [v.extra + ' EXTRA', 'Count ' + txt + '/' + r.expected];
+    } else if (r.result === 'RECAL') v.lcd = ['Re-sample', sheet ? lcdEst : ''];
+    return v;
+  }
+
+  /* Did papers go missing between two weighings of the same paper? Booklets compare exactly.
+     Sheet estimates only count as a drop when it is larger than both uncertainties combined. */
+  function handoverDrop(prev, rec) {
+    if (!prev || !rec || prev.result === 'CHECK' || rec.result === 'CHECK') return null;
+    if (!num(prev.count) || !num(rec.count) || prev.mode !== rec.mode) return null;
+    if ((prev.paper_type || null) !== (rec.paper_type || null)) return null;
+    var n = prev.count - rec.count;
+    if (n <= 0) return null;
+    if (rec.mode !== 'sheet') return { n: n, approx: false };
+    if (!num(prev.u95) || !num(rec.u95)) return null;
+    return n > Math.sqrt(prev.u95 * prev.u95 + rec.u95 * rec.u95) ? { n: n, approx: true } : null;
+  }
+
   return {
     DEFAULTS: DEFAULTS,
+    countText: countText,
+    verdictFromRecord: verdictFromRecord,
+    handoverDrop: handoverDrop,
     evaluateBooklet: evaluateBooklet,
     calibrateSample: calibrateSample,
     sheetU95: sheetU95,
