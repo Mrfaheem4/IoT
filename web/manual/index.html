@@ -253,7 +253,7 @@ arduino-cli lib install "HX711 Arduino Library" "Keypad" "LiquidCrystal I2C"
 arduino-cli core install esp32:esp32
 arduino-cli lib install "PubSubClient" "ArduinoJson"</code></pre>
   <ol class="build-steps">
-    <li>Open <code>firmware/tinkercad/</code> (Uno) or <code>firmware/esp32/</code> (ESP32) from the repository. [Sketch files to be added.]</li>
+    <li>Open <code>firmware/tinkercad/</code> (Uno) or <code>firmware/esp32/</code> (ESP32) from the repository. [ESP32 sketch to be added.]</li>
     <li>Select the board and port, then upload.</li>
     <li>Open the Serial Monitor at 115200 baud. You should see the start-up banner and <code>Taring... done</code>.</li>
   </ol>
@@ -279,7 +279,8 @@ arduino-cli lib install "PubSubClient" "ArduinoJson"</code></pre>
   <ol class="build-steps">
     <li>In Tinkercad Circuits, add an Arduino Uno, a force sensor (FSR) with a 10 kΩ resistor on A2, a 4×4 keypad, a 16×2 I2C LCD, three LEDs with resistors and a piezo buzzer, wired as in the Uno pin map.</li>
     <li>Paste the Tinkercad sketch from <code>firmware/tinkercad/</code> into the code editor (Text mode).</li>
-    <li>Start the simulation, open the Serial Monitor, and drag the FSR force slider to set the “weight”.</li>
+    <li>Set the LCD type to PCF8574-based and its address to 32 (0x20), to match the sketch.</li>
+    <li>Start the simulation with the force at 0 N and open the Serial Monitor (this sketch uses 9600 baud). Enter PIN <kbd>1234</kbd> <kbd>#</kbd>, then the expected count and <kbd>#</kbd>. Drag the FSR force slider to set the “weight” and press <kbd>#</kbd> to weigh.</li>
     <li>Share the circuit and paste the link here: <span class="placeholder-inline">[Tinkercad share link]</span></li>
   </ol>
   <table class="mtable compact">
@@ -289,7 +290,10 @@ arduino-cli lib install "PubSubClient" "ArduinoJson"</code></pre>
       <tr><td>The three core tests with fixed thresholds</td><td>±1 sheet precision, Wi-Fi, MQTT or the hash chain</td></tr>
     </tbody>
   </table>
-  <div class="placeholder ph-box ph-wide">[Screenshot: Tinkercad circuit]</div>
+  <figure>
+    <img src="../assets/img/tinkercad-circuit.png" alt="Tinkercad circuit: an Arduino Uno wired to a 4x4 keypad, a 16x2 LCD, three LEDs, a piezo buzzer and a force sensor" width="670" height="650" style="max-width:100%;height:auto">
+    <figcaption><strong>Simulated (S).</strong> The Tinkercad circuit. The force sensor stands in for the load cell.</figcaption>
+  </figure>
 </section>
 
 <!-- 9. Dashboard -->
