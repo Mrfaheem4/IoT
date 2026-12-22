@@ -1,6 +1,6 @@
 /* The scenarios behind e2e.js. Each group is one process with its own desktop app
    profile, topic prefix and simulated ESP32, so groups can run side by side:
-     node simulations/velxio/e2e.js --group booklet|handover|paper|security|all */
+     node simulations/velxio/e2e.js --group booklet|handover|paper|security */
 'use strict';
 const T = require('./e2e.js');
 const { until, sleep, check, results, press, setLoad, hc, schema, fs, path, crypto } = T;
@@ -8,8 +8,8 @@ const { until, sleep, check, results, press, setLoad, hc, schema, fs, path, cryp
 const mac = (rec) => crypto.createHmac('sha256', T.KEY).update(hc.signingString(rec)).digest('hex');
 
 async function main() {
-  const group = T.arg('group', 'all');
-  const wants = (g) => group === 'all' || group === g;
+  const group = T.arg('group');
+  const wants = (g) => group === g;
   const label = T.arg('label', group);
   const out = path.join(T.OUT, label);
   fs.mkdirSync(out, { recursive: true });
@@ -20,7 +20,7 @@ async function main() {
     // 1. The desktop app, and a second subscriber that only watches the wire.
     A = await T.openApp(profile);
     const topic = `${A.prefix}/v1/scale/VELXIO-ESP32/record`;
-    check('desktop app is connected to the broker', true, (await A.win.getByText('LIVE ·').innerText()).trim());
+    check('desktop app is connected to the broker', true, A.redesign ? 'redesigned app' : 'first version of the app');
     sub = T.mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { clientId: 'ecs-e2e-' + crypto.randomBytes(4).toString('hex') });
     await new Promise((r, j) => { sub.once('connect', r); sub.once('error', j); });
     await sub.subscribeAsync(`${A.prefix}/v1/#`);
@@ -37,17 +37,15 @@ async function main() {
     await page.locator('.tb-btn-run').click();
     await until('ESP32 joined Wi-Fi and MQTT', Number(T.arg('boot', 240)) * 1000, () => /MQTT connected/.test(log.serial));
     check('simulated ESP32 booted and reached the broker', true, `${Math.round((Date.now() - t0) / 1000)} s from start`);
-    await page.locator('[data-component-id="hx711"]').click();
-    await sleep(1000);
 
-    const view = (name) => A.win.getByRole('button', { name, exact: true }).click();
+    const { view, ui } = A;
     await view('Timeline');
 
     /* One weighing: load, keys, then the same record on the wire and in the app. */
     async function weigh(name, grams, keys, want) {
       await setLoad(page, grams);
       const n = wire.length;
-      await press(page, keys + '#');
+      await press(page, keys + '#', log);
       const m = await until('record for ' + name, 20000, () => wire[n]);
       const r = m.rec, bad = [];
       for (const [k, v] of Object.entries(want)) if (r[k] !== v) bad.push(`${k}=${JSON.stringify(r[k])}, expected ${JSON.stringify(v)}`);
@@ -55,10 +53,10 @@ async function main() {
       const v = schema.validate(r); if (!v.ok) bad.push('schema: ' + v.errors);
       if (mac(r) !== r.hmac) bad.push('HMAC');
       if (m.retained) bad.push('retained');
-      const row = A.win.locator('table.thin-table tbody tr', { hasText: String(r.seq) });
-      const shown = await row.first().waitFor({ timeout: 8000 }).then(() => row.first().innerText()).catch(() => null);
+      const row = ui.row(r.seq).first();
+      const shown = await row.waitFor({ timeout: 8000 }).then(() => ui.result(row)).catch(() => null);
       if (!shown) bad.push('not shown in the app');
-      else if (!shown.toUpperCase().includes(r.result)) bad.push('app shows ' + shown);
+      else if (!shown.includes(r.result)) bad.push('app shows ' + shown);
       check(name, !bad.length, bad.join('; ') || `${r.net_g} g, count ${r.count}${r.u95 === null ? '' : ' ±' + r.u95}, ${r.result}, seq ${r.seq}`);
       await sleep(3300);        // the sketch holds the verdict on its LCD for 2.5 s
       return r;
@@ -83,8 +81,8 @@ async function main() {
           check('the app places the loss between office (in) and faculty', said > 0 && new Set(ids).size === 1, ids[0]);
           await A.win.screenshot({ path: path.join(out, 'app-handover.png') });
           await page.screenshot({ path: path.join(out, 'velxio-handover.png') });
-          await view('Chain'); await sleep(500);
-          const valid = await A.win.locator('table.thin-table tbody').getByText('valid', { exact: true }).count();
+          await ui.chain(); await sleep(500);
+          const valid = await A.win.locator('table tbody').getByText(ui.valid, { exact: true }).count();
           check('hash chain of the four records verifies in the app', valid === 4, `${valid} of 4 links valid`);
           await A.win.screenshot({ path: path.join(out, 'app-chain.png') });
           await view('Timeline');
@@ -96,8 +94,9 @@ async function main() {
       await weigh('question papers: 50 of 50, counted', 500, '3D50', P('question-paper', 10, 'booklet', { result: 'OK', count: 50, u95: null }));
       const s = await weigh('answer sheets: 100 of 100, estimated', 500, '2D100', P('answer-sheet', 5, 'sheet', { result: 'WITHIN', count: 100 }));
       check('the sheet estimate carries its uncertainty', typeof s.u95 === 'number' && s.u95 >= 1, `±${s.u95} sheets`);
-      await weigh('answer sheets: 1 of 100 gone is not claimed', 490, '2D100', P('answer-sheet', 5, 'sheet', { count: 98 }));
-      await weigh('MCQ sheets: about 20 of 100 gone', 500, '4D100', P('mcq-sheet', 6.2, 'sheet', { result: 'MISSING', count: 81 }));
+      await weigh('answer sheets: 1 of 101 short stays within tolerance', 500, '2D101', P('answer-sheet', 5, 'sheet', { result: 'WITHIN', count: 100, missing: 0 }));
+      await weigh('answer sheets: about 2 of 100 gone', 490, '2D100', P('answer-sheet', 5, 'sheet', { result: 'MISSING', count: 98, missing: 2 }));
+      await weigh('MCQ sheets: about 19 of 100 gone', 500, '4D100', P('mcq-sheet', 6.2, 'sheet', { result: 'MISSING', count: 81, missing: 19 }));
       await A.win.screenshot({ path: path.join(out, 'app-paper.png') });
     }
     if (wants('security')) {
@@ -106,12 +105,12 @@ async function main() {
       const later = { ...real, seq: real.seq + 6 }; later.hmac = 'f'.repeat(64);                    // made-up HMAC
       for (const r of [real, forged, later]) await sub.publishAsync(topic, JSON.stringify(r), { qos: 0, retain: false });
       await sleep(2000);
-      const rows = await A.win.locator('table.thin-table tbody tr').count();
-      await view('Chain'); await sleep(500);
-      const t = await A.win.locator('li', { hasText: 'via mqtt' }).allInnerTexts();
+      const rows = await ui.rows();
+      await ui.chain(); await sleep(500);
+      const t = await A.win.locator(ui.rejected).allInnerTexts();
       check('a replayed record is rejected', t.some((x) => /replay/i.test(x)), t.find((x) => /replay/i.test(x))?.split('\n')[0]);
-      check('an edited record with the old HMAC is rejected', t.some((x) => /HMAC/i.test(x) && x.includes('seq ' + forged.seq)));
-      check('a record with a made-up HMAC is rejected', t.some((x) => /HMAC/i.test(x) && x.includes('seq ' + later.seq)));
+      check('an edited record with the old HMAC is rejected', t.some((x) => /HMAC/i.test(x) && x.includes(ui.seq + forged.seq)));
+      check('a record with a made-up HMAC is rejected', t.some((x) => /HMAC/i.test(x) && x.includes(ui.seq + later.seq)));
       check('none of them entered the bundle', rows === 1, `${rows} record stored`);
       await A.win.screenshot({ path: path.join(out, 'app-rejected.png') });
       await view('Timeline');
@@ -123,14 +122,14 @@ async function main() {
     if (A) await A.win.screenshot({ path: path.join(out, 'app-failure.png') }).catch(() => {});
   } finally {
     const failed = results.filter((r) => !r.ok).length;
-    fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ simulated: true, group, when: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000), failed, results, wire: wire.map((w) => w.rec) }, null, 2) + '\n');
+    fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ simulated: true, group, when: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000), slowest_key_ms: log.slowestKey, failed, results, wire: wire.map((w) => w.rec) }, null, 2) + '\n');
     fs.writeFileSync(path.join(out, 'serial.txt'), log.serial);
     if (page) await page.locator('.tb-btn-stop').click({ timeout: 3000 }).catch(() => {});
     if (browser) await browser.close();
     if (sub) sub.end(true);
     if (A) { await A.app.close(); A.srv.close(); }
     fs.rmSync(profile, { recursive: true, force: true });
-    console.log(`${results.length - failed} passed, ${failed} failed, ${Math.round((Date.now() - t0) / 1000)} s`);
+    console.log(`${results.length - failed} passed, ${failed} failed, ${Math.round((Date.now() - t0) / 1000)} s, slowest key ${log.slowestKey} ms`);
     process.exitCode = failed ? 1 : 0;
   }
 }

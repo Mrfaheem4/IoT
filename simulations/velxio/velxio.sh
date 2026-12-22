@@ -8,6 +8,7 @@ set -euo pipefail
 # digest tested on 2026-12-22.
 IMAGE="ghcr.io/davidmonterocrespo24/velxio@sha256:3515fea5e05b27fa223bc305873421e83597f7783bb64ab87bc269e01ee39e29"
 NAME="ecs-velxio"
+HERE="$(dirname "$(readlink -f "$0")")"
 PORT="${VELXIO_PORT:-3080}"
 URL="http://127.0.0.1:${PORT}"
 
@@ -27,7 +28,10 @@ start() {
   fi
   # The first start also fetches the Arduino AVR and Pico cores: minutes, not seconds.
   for _ in $(seq 1 300); do
-    if curl -fs -m 3 "$URL/health" >/dev/null 2>&1; then echo "Velxio is up: $URL/editor/"; return; fi
+    if curl -fs -m 3 "$URL/health" >/dev/null 2>&1; then
+      docker exec -i "$NAME" python3 - < "$HERE/patch_keypad_deadlock.py"
+      echo "Velxio is up: $URL/editor/"; return
+    fi
     if [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" != true ]; then echo "Velxio stopped, see: $0 logs" >&2; exit 1; fi
     sleep 2
   done

@@ -56,7 +56,7 @@ const int   MAX_BOOKLETS = 99;
 const int   MAX_SHEETS   = 999;      // three digits on the keypad
 const float STABLE_SPAN_G = 2.0f;    // readings within 2 g count as stable
 
-// Velxio's HX711 part gives 420 counts per gram with its 5 kg cell. A real cell
+// The simulated load cell (hx711_load_cell.chip.c) gives 420 counts per gram. A real cell
 // needs the calibration wizard instead (see the build manual).
 float countsPerGram = 420.0f;
 long  offsetCounts  = 0;
@@ -303,6 +303,18 @@ void weighAndSend() {
   showIdle();
 }
 
+// Keypad::getKey() reports only the first key in the library's list, so a key pressed while
+// the sketch was busy, before the last one was seen released, would be lost. Look at them all.
+String typed = "";
+char nextKey() {
+  if (keypad.getKeys())
+    for (int i = 0; i < LIST_MAX; i++)
+      if (keypad.key[i].stateChanged && keypad.key[i].kstate == PRESSED) typed += keypad.key[i].kchar;
+  if (!typed.length()) return 0;
+  char k = typed[0]; typed.remove(0, 1);
+  return k;
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_DT, INPUT); pinMode(PIN_SCK, OUTPUT); digitalWrite(PIN_SCK, LOW);
@@ -328,8 +340,9 @@ void setup() {
 void loop() {
   if (!mqtt.connected()) connectMQTT();
   mqtt.loop();
-  char k = keypad.getKey();
+  char k = nextKey();
   if (!k) return;
+  Serial.printf("[KEY] %c\n", k);
   if (k >= '0' && k <= '9') { if (entry.length() < 3) entry += k; showIdle(); }
   else if (k == 'C') { entry = ""; showIdle(); }
   else if (k == '#') weighAndSend();
