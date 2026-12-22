@@ -1,80 +1,131 @@
-import { CircleCheck, CircleX, TriangleAlert, ShieldAlert, Clock } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { CircleCheck, CircleX, TriangleAlert, ShieldAlert, Clock, Ruler, FlaskConical } from 'lucide-react';
+import { rules } from '../lib/core.js';
 
-/* Dusk mountain backdrop (drawn, not a photo). */
-export function Backdrop() {
-  return (
-    <div className="fixed inset-0 -z-10" aria-hidden="true">
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="size-full">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2B3441" /><stop offset=".55" stopColor="#4A5565" /><stop offset="1" stopColor="#2A2F38" /></linearGradient>
-          <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5B3A40" /><stop offset="1" stopColor="#1E2128" /></linearGradient>
-          <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3A3E48" /><stop offset="1" stopColor="#181B21" /></linearGradient>
-          <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stopColor="#C98B7A" stopOpacity=".35" /><stop offset="1" stopColor="#C98B7A" stopOpacity="0" /></radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#sky)" />
-        <ellipse cx="800" cy="470" rx="760" ry="260" fill="url(#glow)" />
-        <path d="M0 330 L120 250 L210 300 L300 210 L380 280 L470 230 L560 330 L640 290 L760 380 L900 300 L1010 360 L1120 240 L1230 310 L1330 220 L1430 300 L1520 250 L1600 290 L1600 900 L0 900 Z" fill="url(#m2)" opacity=".9" />
-        <path d="M0 520 L90 430 L170 470 L260 360 L360 470 L450 420 L560 540 L700 600 L860 560 L980 470 L1100 520 L1210 380 L1300 300 L1390 360 L1480 330 L1600 420 L1600 900 L0 900 Z" fill="url(#m1)" />
-        <path d="M0 760 L180 700 L360 740 L560 690 L760 760 L980 720 L1180 770 L1400 710 L1600 750 L1600 900 L0 900 Z" fill="#14161B" />
-      </svg>
-    </div>
-  );
-}
+/* One icon size and stroke across the app. */
+export const icon = { size: 16, strokeWidth: 1.5, 'aria-hidden': true };
 
-/* Result -> muted tone. Colour is never the only signal: every use also shows a word or an icon. */
+/* Result -> colour, icon and word. Colour is never the only signal. */
 export const TONE = {
-  OK: { fg: 'text-sage', bg: 'bg-sage', border: 'border-sage', hex: '#9DBFA6', Icon: CircleCheck, word: 'OK' },
-  MISSING: { fg: 'text-rose', bg: 'bg-rose', border: 'border-rose', hex: '#D3A19C', Icon: CircleX, word: 'Missing' },
-  EXTRA: { fg: 'text-sand', bg: 'bg-sand', border: 'border-sand', hex: '#DCC08F', Icon: TriangleAlert, word: 'Extra' },
-  CHECK: { fg: 'text-sand', bg: 'bg-sand', border: 'border-sand', hex: '#DCC08F', Icon: TriangleAlert, word: 'Check' },
-  WITHIN: { fg: 'text-mist', bg: 'bg-mist', border: 'border-mist', hex: '#A9BCD6', Icon: TriangleAlert, word: 'Within' },
-  RECAL: { fg: 'text-sand', bg: 'bg-sand', border: 'border-sand', hex: '#DCC08F', Icon: TriangleAlert, word: 'Recalibrate' },
-  WAIT: { fg: 'text-white/70', bg: 'bg-white/40', border: 'border-white/40', hex: '#BBBBBB', Icon: Clock, word: 'Wait' },
-  BAD_COUNT: { fg: 'text-sand', bg: 'bg-sand', border: 'border-sand', hex: '#DCC08F', Icon: TriangleAlert, word: 'Bad count' },
-  sec: { fg: 'text-clay', bg: 'bg-clay', border: 'border-clay', hex: '#D2AE8F', Icon: ShieldAlert, word: 'Security' },
-  bad: { fg: 'text-rose', bg: 'bg-rose', border: 'border-rose', hex: '#D3A19C', Icon: CircleX, word: 'Alert' },
-  warn: { fg: 'text-sand', bg: 'bg-sand', border: 'border-sand', hex: '#DCC08F', Icon: TriangleAlert, word: 'Warning' }
+  OK: { fg: 'text-ok', bg: 'bg-ok', v: '--ecs-ok', Icon: CircleCheck, word: 'OK' },
+  WITHIN: { fg: 'text-info', bg: 'bg-info', v: '--ecs-info', Icon: Ruler, word: 'Within tolerance' },
+  MISSING: { fg: 'text-missing', bg: 'bg-missing', v: '--ecs-missing', Icon: CircleX, word: 'Missing' },
+  EXTRA: { fg: 'text-check', bg: 'bg-check', v: '--ecs-check', Icon: TriangleAlert, word: 'Extra' },
+  CHECK: { fg: 'text-check', bg: 'bg-check', v: '--ecs-check', Icon: TriangleAlert, word: 'Check' },
+  RECAL: { fg: 'text-check', bg: 'bg-check', v: '--ecs-check', Icon: TriangleAlert, word: 'Weigh a new sample' },
+  BAD_COUNT: { fg: 'text-check', bg: 'bg-check', v: '--ecs-check', Icon: TriangleAlert, word: 'Bad count' },
+  WAIT: { fg: 'text-fg2', bg: 'bg-fg3', v: '--ecs-text-3', Icon: Clock, word: 'Hold still' },
+  none: { fg: 'text-fg3', bg: 'bg-fg3', v: '--ecs-text-3', Icon: Clock, word: 'Not weighed' },
+  sec: { fg: 'text-info', bg: 'bg-info', v: '--ecs-info', Icon: ShieldAlert, word: 'Security' },
+  bad: { fg: 'text-missing', bg: 'bg-missing', v: '--ecs-missing', Icon: CircleX, word: 'Missing' },
+  warn: { fg: 'text-check', bg: 'bg-check', v: '--ecs-check', Icon: TriangleAlert, word: 'Check' }
 };
-export const tone = (k) => TONE[k] || TONE.WAIT;
+export const tone = (k) => TONE[k] || TONE.none;
 
-export function ResultChip({ result }) {
-  const t = tone(result);
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-ink ${t.fg}`}>
-      <t.Icon size={13} strokeWidth={2.4} />{result}
-    </span>
-  );
+/* "2 missing", "about 10 missing", "OK": what a verdict says in words. */
+export function resultText(v) {
+  if (!v || !v.result) return 'Not weighed';
+  const about = v.mode === 'sheet' ? 'About ' : '';
+  if (v.result === 'MISSING') return `${about}${v.missing || v.k} missing`;
+  if (v.result === 'EXTRA') return `${about}${v.extra || v.k || v.count - v.expected} extra`;
+  return tone(v.result).word;
 }
 
-export function Switch({ checked, onChange, label }) {
-  return (
-    <label className="inline-flex cursor-pointer items-center">
-      <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={label} />
-      <span className="relative h-6 w-11 rounded-full bg-white/25 transition peer-checked:bg-white/85 peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-[#E9D9AE]
-        after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5 peer-checked:after:bg-ink" />
-    </label>
-  );
+export function Result({ v, className = '' }) {
+  const t = tone(v ? v.result : 'none');
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap align-top ${t.fg} ${className}`}><t.Icon {...icon} />{resultText(v)}</span>;
 }
 
-export function Tile({ className = '', title, right, children, ...rest }) {
+/* "39 of 40" or "EST 500 ±5 of 500". Loose sheets always carry their uncertainty. */
+export function Count({ r }) {
+  if (!r || r.count === null || r.count === undefined) return <span className="text-fg3">– of {r ? r.expected : '–'}</span>;
+  return <span className="whitespace-nowrap">{rules.countText(r)} <span className="text-fg3">of {r.expected}</span></span>;
+}
+
+export function Card({ title, right, children, className = '', ...rest }) {
   return (
-    <section className={`tile ${className}`} {...rest}>
-      {(title || right) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h3 className="tile-title">{title}</h3>}
-          {right}
-        </div>
-      )}
+    <section className={`card ${className}`} {...rest}>
+      {(title || right) && <div className="mb-4 flex min-h-8 items-center justify-between gap-3">{title && <h2 className="text-base">{title}</h2>}{right}</div>}
       {children}
     </section>
   );
 }
 
-/* "S" / "P" badges from the house legend: simulated vs proposed. */
-export function SimBadge({ children = 'simulated' }) {
-  return <span className="label-s"><span className="inline-flex size-4 items-center justify-center rounded-full bg-mist/25 text-[0.62rem] text-mist">P</span>{children}</span>;
+export function Page({ title, sub, actions, children, fill }) {
+  return (
+    <div className={`mx-auto flex w-full max-w-[1560px] flex-col gap-5 px-6 pb-6 pt-5 ${fill ? 'h-full min-h-0' : ''}`}>
+      <header className="flex min-h-9 flex-none flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3"><h1 className="text-2xl leading-8">{title}</h1>{sub && <p className="text-fg3">{sub}</p>}</div>
+        <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>
+      </header>
+      {children}
+    </div>
+  );
 }
 
-export const fmtG = (g) => (g === null || g === undefined ? '--' : `${Number(g).toLocaleString('en-GB', { maximumFractionDigits: 1 })} g`);
+export function Field({ label, error, hint, children, id, className = '' }) {
+  return (
+    <div className={className}>
+      <label className="label" htmlFor={id}>{label}</label>
+      {children}
+      {error ? <p className="err" id={`${id}-err`} role="alert">{error}</p> : hint ? <p className="hint mt-1.5">{hint}</p> : null}
+    </div>
+  );
+}
+
+/* Number input that lets the user clear the box; empty becomes null. */
+export function NumInput({ value, onChange, ...rest }) {
+  return <input className="input" type="number" value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} {...rest} />;
+}
+
+export function Segment({ value, onChange, options, label }) {
+  return (
+    <div className="segment" role="group" aria-label={label}>
+      {options.map(([v, text]) => <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>)}
+    </div>
+  );
+}
+
+export function Dialog({ title, onClose, children }) {
+  const ref = useRef(null);
+  useEffect(() => { const d = ref.current; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  return (
+    <dialog ref={ref} className="sheet no-print" aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }}>
+      <h2 className="mb-5 text-lg leading-7">{title}</h2>
+      {children}
+    </dialog>
+  );
+}
+
+export function Simulated({ children = 'Simulated' }) {
+  return <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-[13px] text-fg3"><FlaskConical {...icon} />{children}</span>;
+}
+
+export function Lcd({ lines, className = '' }) {
+  return (
+    <div className={`lcd rounded-md px-3 py-2 ${className}`} role="img" aria-label={`Display: ${lines.filter(Boolean).join(', ')}`}>
+      {[0, 1].map((i) => <div key={i}>{(lines[i] || '').padEnd(16).slice(0, 16)}</div>)}
+    </div>
+  );
+}
+
+export function Leds({ v }) {
+  const on = v ? v.led : 'none';
+  return (
+    <ul className="flex gap-4 text-[13px]" aria-label="Lights">
+      {[['green', 'OK', 'bg-ok'], ['red', 'Missing', 'bg-missing'], ['yellow', 'Check', 'bg-check']].map(([k, text, bg]) => (
+        <li key={k} className={`inline-flex items-center gap-2 ${on === k ? 'text-fg' : 'text-fg3'}`}>
+          <span className={`size-2 rounded-full ${on === k ? bg : 'border border-line-strong'}`} aria-hidden="true" />{text}{on === k && <span className="sr-only">(on)</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const nf = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+export const fmtG = (g) => (typeof g === 'number' ? `${nf.format(g)} g` : '–');
+const unit = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 });
+export const fmtUnit = (g) => (typeof g === 'number' ? `${unit.format(g)} g` : '–');
 export const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
-export const shortHash = (h) => (h ? `${h.slice(0, 8)}…${h.slice(-4)}` : '—');
+export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+export const shortHash = (h) => (h ? `${h.slice(0, 8)}…${h.slice(-4)}` : '–');
