@@ -44,7 +44,7 @@ function Unreachable({ panel, compact }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-navy p-6 text-center" role="status" data-testid="velxio-state" data-state={panel.status}>
       <Cpu size={compact ? 24 : 32} strokeWidth={1.25} className="text-fg3" aria-hidden="true" />
-      <div className="max-w-[46ch] space-y-1.5">
+      <div className="max-w-[46ch] space-y-2">
         <p className="text-base font-semibold">{text}</p>
         {panel.url && <p className="break-all text-fg2">{panel.url}{!checking && panel.error ? ` (${panel.error})` : ''}</p>}
         {!compact && !checking && panel.status !== 'none' && <p className="text-fg3">Start Velxio on this computer and it opens here by itself. You can also change the address, or use the built-in scale.</p>}

@@ -25,7 +25,7 @@ export function Timeline() {
             <tbody>{b.records.map((r) => {
               const t = papers.findType(types, r.paper_type);
               return (
-                <tr key={r.scale_id + r.seq}><td className="whitespace-nowrap">{fmtDate(r.ts)}</td><td>{STAGE_LABELS[r.stage]}</td><td>{scaleName(r.scale_id)}</td><td>{t ? t.label : r.paper_type || (r.mode === 'sheet' ? 'Sheets' : 'Booklets')}</td>
+                <tr key={r.scale_id + r.seq} data-seq={r.seq} data-result={r.result}><td className="whitespace-nowrap">{fmtDate(r.ts)}</td><td>{STAGE_LABELS[r.stage]}</td><td>{scaleName(r.scale_id)}</td><td>{t ? t.label : r.paper_type || (r.mode === 'sheet' ? 'Sheets' : 'Booklets')}</td>
                   <td className="num">{fmtG(r.net_g)}</td><td className="num"><Count r={r} /></td><td><Result v={{ ...r, k: r.missing }} /></td>
                   <td title={r.prev_hash}><span className="font-mono text-[12px] text-fg3">{shortHash(r.prev_hash)}</span></td><td title={r.hash}><span className="font-mono text-[12px] text-fg3">{shortHash(r.hash)}</span></td></tr>
               );
@@ -114,9 +114,9 @@ export function Integrity() {
                   <tr key={r.scale_id + r.seq}><td>{STAGE_LABELS[r.stage]}</td><td className="text-fg3">{fmtTime(r.ts)}</td><td className="num"><Count r={r} /></td>
                     <td><input className="input !w-28" type="number" step="0.1" disabled={!can(role, 'tamper')} value={r.net_g ?? ''} aria-label={`Weight of weighing ${i + 1}`} onChange={(e) => setCopy((c) => c.map((x, j) => (j === i ? { ...x, net_g: e.target.value === '' ? null : Number(e.target.value) } : x)))} /></td>
                     <td><span className="font-mono text-[12px] text-fg3">{shortHash(r.hash)}</span></td>
-                    <td>{!v ? null : v.ok ? <span className="inline-flex items-center gap-1.5 align-top text-ok"><ShieldCheck {...icon} />Valid</span>
-                      : v.selfOk ? <span className="inline-flex items-center gap-1.5 align-top text-check"><TriangleAlert {...icon} />After a broken link</span>
-                        : <span className="inline-flex items-center gap-1.5 align-top text-missing"><CircleX {...icon} className="flex-none" />{!v.hashOk ? 'Content was changed' : !v.linkOk ? 'Link is broken' : 'Signature does not match'}</span>}</td></tr>
+                    <td>{!v ? null : v.ok ? <span className="inline-flex items-center gap-2 align-top text-ok"><ShieldCheck {...icon} />Valid</span>
+                      : v.selfOk ? <span className="inline-flex items-center gap-2 align-top text-check"><TriangleAlert {...icon} />After a broken link</span>
+                        : <span className="inline-flex items-center gap-2 align-top text-missing"><CircleX {...icon} className="flex-none" />{!v.hashOk ? 'Content was changed' : !v.linkOk ? 'Link is broken' : 'Signature does not match'}</span>}</td></tr>
                 );
               })}</tbody>
             </table></div>
@@ -126,7 +126,7 @@ export function Integrity() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[3fr_2fr]">
         <Card title="Rejected records">
           <ul className="max-h-80 divide-y divide-line overflow-y-auto">
-            {rejected.map((x, i) => <li key={i} className="py-2.5"><p>{x.reason}</p><p className="text-[13px] text-fg3">{fmtDate(x.ts)}{x.record && x.record.bundle_id ? `, ${String(x.record.bundle_id)}` : ''}, sequence {x.record ? String(x.record.seq) : '–'}</p></li>)}
+            {rejected.map((x, i) => <li key={i} className="py-3"><p>{x.reason}</p><p className="text-[13px] text-fg3">{fmtDate(x.ts)}{x.record && x.record.bundle_id ? `, ${String(x.record.bundle_id)}` : ''}, sequence {x.record ? String(x.record.seq) : '–'}</p></li>)}
             {!rejected.length && <li className="text-fg3">Nothing has been rejected. The Security cases on the Sensor page show how it works</li>}
           </ul>
         </Card>

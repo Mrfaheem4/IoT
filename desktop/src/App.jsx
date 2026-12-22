@@ -28,7 +28,7 @@ function Toast() {
   const [gone, setGone] = useState(null);
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setGone(toast.id), 4000); return () => clearTimeout(t); }, [toast]);
   const text = saveError || (toast && toast.id !== gone ? toast.text : null);
-  return <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-6" role="status" aria-live="polite">{text && <p className={`max-w-[80ch] truncate rounded-control border bg-raised px-4 py-2.5 ${saveError ? 'border-missing' : 'border-line-strong'}`}>{text}</p>}</div>;
+  return <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-6" role="status" aria-live="polite">{text && <p className={`max-w-[80ch] truncate rounded-control border bg-raised px-4 py-3 ${saveError ? 'border-missing' : 'border-line-strong'}`}>{text}</p>}</div>;
 }
 
 export default function App() {
@@ -49,7 +49,7 @@ export default function App() {
         </span>
         <nav aria-label="Views" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
           {NAV.filter(([id]) => views.includes(id) && id !== 'settings').map(([id, label]) => (
-            <button key={id} onClick={() => go(id)} aria-current={view === id ? 'page' : undefined} className={`flex h-9 flex-none items-center gap-1.5 rounded-control px-3 transition-colors ${view === id ? 'bg-raised font-semibold text-fg' : 'text-fg2 hover:bg-surface hover:text-fg'}`}>
+            <button key={id} onClick={() => go(id)} aria-current={view === id ? 'page' : undefined} className={`flex h-9 flex-none items-center gap-2 rounded-control px-3 transition-colors ${view === id ? 'bg-raised font-semibold text-fg' : 'text-fg2 hover:bg-surface hover:text-fg'}`}>
               {label}{id === 'alerts' && open > 0 && <span className="text-accent" aria-label={`${open} open`}>{open}</span>}
             </button>
           ))}

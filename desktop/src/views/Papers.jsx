@@ -26,7 +26,7 @@ function RecordForm({ draft, id }) {
     <Dialog title={id ? `Edit ${records.find((r) => r.id === id)?.code || 'record'}` : 'New paper record'} onClose={closeForm}>
       <form onSubmit={submit} noValidate className="space-y-5" data-testid="record-form">
         {d.reading ? (
-          <p className="flex items-center gap-2 rounded-control bg-deep px-3 py-2.5 text-fg2"><Scale {...icon} className="flex-none" /><span className="flex-1">Weighed on {scaleName(d.reading.scale_id)}, {fmtDate(d.reading.ts)} (simulated)</span><button type="button" className="icon-btn !size-6" onClick={() => measured({})} aria-label="Detach the scale reading"><X {...icon} /></button></p>
+          <p className="flex items-center gap-2 rounded-control bg-deep px-3 py-3 text-fg2"><Scale {...icon} className="flex-none" /><span className="flex-1">Weighed on {scaleName(d.reading.scale_id)}, {fmtDate(d.reading.ts)} (simulated)</span><button type="button" className="icon-btn !size-6" onClick={() => measured({})} aria-label="Detach the scale reading"><X {...icon} /></button></p>
         ) : usable && (
           <button type="button" className="btn w-full" onClick={() => setD({ ...papers.draftFromReading(usable, types), note: d.note })}><Scale {...icon} />Use the latest reading, {fmtG(usable.net_g)} of {usable.bundle_id}</button>
         )}

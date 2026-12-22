@@ -117,7 +117,7 @@ function OpenAlerts() {
         {alerts.slice(0, 5).map((a) => {
           const t = tone(a.level);
           return (
-            <li key={a.id}><button className="flex w-full items-start gap-2.5 rounded-control px-2 py-2 text-left hover:bg-raised" onClick={() => { if (a.bundle_id) selectBundle(a.bundle_id); go(a.level === 'sec' ? 'integrity' : 'timeline'); }}>
+            <li key={a.id}><button className="flex w-full items-start gap-3 rounded-control px-2 py-2 text-left hover:bg-raised" onClick={() => { if (a.bundle_id) selectBundle(a.bundle_id); go(a.level === 'sec' ? 'integrity' : 'timeline'); }}>
               <t.Icon {...icon} className={`mt-0.5 flex-none ${t.fg}`} /><span className="min-w-0"><span className="block first-letter:uppercase">{a.title}</span><span className="block truncate text-[13px] text-fg3">{fmtTime(a.ts)}{a.bundle_id ? `, ${a.bundle_id}` : ''}</span></span></button></li>
           );
         })}

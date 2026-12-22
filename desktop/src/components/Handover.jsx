@@ -30,7 +30,7 @@ export default function Handover({ bundle }) {
         })}
       </ol>
       {bundle && (
-        <p className={`mt-5 flex items-start gap-2 rounded-control px-3 py-2.5 ${lost ? 'border border-missing/50 text-fg' : 'bg-deep text-fg2'}`} data-testid="handover-summary">
+        <p className={`mt-5 flex items-start gap-2 rounded-control px-3 py-3 ${lost ? 'border border-missing/50 text-fg' : 'bg-deep text-fg2'}`} data-testid="handover-summary">
           {lost ? <><CircleX {...icon} className="mt-0.5 flex-none text-missing" /><span><b>{lost.drop.approx ? 'About ' : ''}{lost.drop.n} {word} lost between {lost.from} and {lost.label}.</b> Recount by hand, then escalate.</span></>
             : <><Check {...icon} className="mt-0.5 flex-none" />No papers lost between the handovers weighed so far</>}
         </p>

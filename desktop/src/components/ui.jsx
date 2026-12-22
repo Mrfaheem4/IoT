@@ -33,7 +33,7 @@ export function resultText(v) {
 
 export function Result({ v, className = '' }) {
   const t = tone(v ? v.result : 'none');
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap align-top ${t.fg} ${className}`}><t.Icon {...icon} />{resultText(v)}</span>;
+  return <span className={`inline-flex items-center gap-2 whitespace-nowrap align-top ${t.fg} ${className}`}><t.Icon {...icon} />{resultText(v)}</span>;
 }
 
 /* "39 of 40" or "EST 500 ±5 of 500". Loose sheets always carry their uncertainty. */
@@ -68,7 +68,7 @@ export function Field({ label, error, hint, children, id, className = '' }) {
     <div className={className}>
       <label className="label" htmlFor={id}>{label}</label>
       {children}
-      {error ? <p className="err" id={`${id}-err`} role="alert">{error}</p> : hint ? <p className="hint mt-1.5">{hint}</p> : null}
+      {error ? <p className="err" id={`${id}-err`} role="alert">{error}</p> : hint ? <p className="hint mt-2">{hint}</p> : null}
     </div>
   );
 }
@@ -98,7 +98,7 @@ export function Dialog({ title, onClose, children }) {
 }
 
 export function Simulated({ children = 'Simulated' }) {
-  return <span className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-[13px] text-fg3"><FlaskConical {...icon} />{children}</span>;
+  return <span className="inline-flex flex-none items-center gap-2 whitespace-nowrap text-[13px] text-fg3"><FlaskConical {...icon} />{children}</span>;
 }
 
 export function Lcd({ lines, className = '' }) {

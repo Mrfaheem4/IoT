@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Upload, Download, RotateCw } from 'lucide-react';
 import { Page, Segment, Result, Count, Simulated, icon, fmtG, fmtTime, tone } from '../components/ui.jsx';
 import { useStore, setSensor, can } from '../lib/store.js';
 import { STAGE_LABELS, isVelxio } from '../lib/core.js';
+import { appInfo } from '../lib/native.js';
 import { loadProject, saveProject, reloadVelxio } from '../lib/velxio.js';
 import * as sim from '../lib/sim.js';
 
@@ -30,6 +31,8 @@ function Slot() {
 function VelxioSteps() {
   const { panel, prefix, role } = useStore();
   const m = panel.message;
+  const [paperKeys, setPaperKeys] = useState(false);
+  useEffect(() => { appInfo().then((i) => setPaperKeys(!!i.paperKeys)); }, []);
   return (
     <section>
       <h2 className="mb-3 text-base">Use the Velxio sensor</h2>
@@ -37,7 +40,8 @@ function VelxioSteps() {
         <li>Load the scale. This adds the ESP32, load cell, keypad and display with this app's topic</li>
         <li>Press Run in Velxio and wait until the display shows the handover</li>
         <li>Click the load cell and set the weight in grams</li>
-        <li>On the keypad, type the expected count, then <kbd className="code">#</kbd> to weigh and send. <kbd className="code">*</kbd> tares, <kbd className="code">A</kbd> is the next handover, <kbd className="code">B</kbd> a new bundle</li>
+        {paperKeys && <li>On the keypad, choose the paper type: <kbd className="code">1</kbd> to <kbd className="code">6</kbd>, then <kbd className="code">D</kbd></li>}
+        <li>Type the expected count on the keypad, then <kbd className="code">#</kbd> to weigh and send. <kbd className="code">*</kbd> tares, <kbd className="code">A</kbd> is the next handover, <kbd className="code">B</kbd> a new bundle</li>
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="btn btn-primary" disabled={!panel.ready || panel.loading || !can(role, 'sim')} onClick={loadProject}><Upload {...icon} />Load the scale</button>
@@ -78,7 +82,7 @@ function Latest({ source }) {
       {!recs.length && <p className="text-fg3">Nothing from this sensor yet</p>}
       <ul className="divide-y divide-line">
         {recs.map((r) => { const T = tone(r.result); return (
-          <li key={r.scale_id + r.seq} className="flex items-start gap-2.5 py-2.5"><T.Icon {...icon} className={`mt-0.5 flex-none ${T.fg}`} />
+          <li key={r.scale_id + r.seq} className="flex items-start gap-3 py-3"><T.Icon {...icon} className={`mt-0.5 flex-none ${T.fg}`} />
             <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><span className="truncate">{r.bundle_id}</span><Count r={r} /></div>
               <div className="flex justify-between gap-2 text-[13px] text-fg3"><span className="truncate">{STAGE_LABELS[r.stage]}, {fmtG(r.net_g)}</span><span>{fmtTime(r.ts)}</span></div><span className="sr-only"><Result v={{ ...r, k: r.missing }} /></span></div></li>); })}
       </ul>

@@ -203,7 +203,11 @@ ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
   }
 });
 
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir }));
+// The sketch in firmware/ may or may not let the keypad choose a paper type. The Sensor page only explains keys that exist.
+function sketchHasPaperKeys() {
+  try { return fs.readFileSync(path.join(velxioDir(), 'ecs_scale_esp32', 'ecs_scale_esp32.ino'), 'utf8').includes('paper_type'); } catch { return false; }
+}
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir, paperKeys: sketchHasPaperKeys() }));
 
 app.whenReady().then(() => {
   // Deny camera, microphone, location and the like for every page in the app.
