@@ -1,6 +1,7 @@
 /* make-vlx.js: build the Velxio project (.vlx) for the simulated ESP32 scale.
    Used by the desktop app (with the app's own topic prefix) and from the command line:
      node firmware/velxio/make-vlx.js [prefix] > ecs-scale.vlx
+   simulations/velxio/build_sensor.py builds the same circuit through Velxio's MCP server.
    The circuit follows the ESP32 pin map in the build manual. */
 'use strict';
 const fs = require('fs');
@@ -19,16 +20,16 @@ function buildVlx(prefix) {
     .replace('const char* TOPIC_PREFIX = "ecs-demo-0000000000";', 'const char* TOPIC_PREFIX = "' + prefix + '";');
   const B = 'esp32';
   const components = [
-    { metadataId: 'hx711', id: 'hx711', x: 520, y: 60, properties: { type: '5kg' } },
-    { metadataId: 'lcd1602-i2c', id: 'lcd', x: 520, y: 220, properties: {} },
-    { metadataId: 'membrane-keypad', id: 'keypad', x: -330, y: 20, properties: {} },
-    { metadataId: 'resistor', id: 'r-g', x: 380, y: 400, properties: { value: '220' } },
-    { metadataId: 'resistor', id: 'r-r', x: 450, y: 400, properties: { value: '220' } },
-    { metadataId: 'resistor', id: 'r-y', x: 520, y: 400, properties: { value: '220' } },
-    { metadataId: 'led', id: 'led-g', x: 380, y: 460, properties: { color: 'green', label: 'OK' } },
-    { metadataId: 'led', id: 'led-r', x: 450, y: 460, properties: { color: 'red', label: 'MISSING' } },
-    { metadataId: 'led', id: 'led-y', x: 520, y: 460, properties: { color: 'yellow', label: 'CHECK' } },
-    { metadataId: 'buzzer', id: 'buzzer', x: 620, y: 440, properties: {} }
+    { metadataId: 'hx711', id: 'hx711', x: 860, y: 60, properties: { type: '5kg' } },
+    { metadataId: 'lcd1602-i2c', id: 'lcd', x: 860, y: 220, properties: {} },
+    { metadataId: 'membrane-keypad', id: 'keypad', x: 10, y: 20, properties: {} },
+    { metadataId: 'resistor', id: 'r-g', x: 720, y: 400, properties: { value: '220' } },
+    { metadataId: 'resistor', id: 'r-r', x: 790, y: 400, properties: { value: '220' } },
+    { metadataId: 'resistor', id: 'r-y', x: 860, y: 400, properties: { value: '220' } },
+    { metadataId: 'led', id: 'led-g', x: 720, y: 460, properties: { color: 'green', label: 'OK' } },
+    { metadataId: 'led', id: 'led-r', x: 790, y: 460, properties: { color: 'red', label: 'MISSING' } },
+    { metadataId: 'led', id: 'led-y', x: 860, y: 460, properties: { color: 'yellow', label: 'CHECK' } },
+    { metadataId: 'buzzer', id: 'buzzer', x: 960, y: 440, properties: {} }
   ];
   const red = '#ff4444', black = '#000000', blue = '#22aaff', orange = '#ff8800', purple = '#cc44cc', green = '#22cc66';
   const wires = [
@@ -59,7 +60,7 @@ function buildVlx(prefix) {
     exportedAt: new Date().toISOString(),
     name: 'ecs-scale-esp32',
     boards: [{
-      id: B, boardKind: 'esp32', x: 50, y: 50, activeFileGroupId: 'group-esp32',
+      id: B, boardKind: 'esp32', x: 390, y: 50, activeFileGroupId: 'group-esp32',
       languageMode: 'arduino', serialBaudRate: 0,
       libraries: ['PubSubClient', 'Keypad', 'LiquidCrystal I2C']
     }],
