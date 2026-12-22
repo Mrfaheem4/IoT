@@ -5,7 +5,7 @@ export const HEAD = 40;          // drag bar
 export const FOOT = 52;          // "last sent" strip
 export const MIN_W = 320;
 export const MAX_W = 760;
-const RATIO = 0.62;
+const RATIO = 0.57;
 
 export const bodyHeight = (w) => Math.round(w * RATIO);
 export const floatHeight = (w) => HEAD + bodyHeight(w) + FOOT;

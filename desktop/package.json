@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n vite,app \"vite\" \"wait-on tcp:127.0.0.1:5174 && electron .\"",
     "build": "vite build",
     "start": "vite build && electron .",
+    "test:e2e": "vite build && node e2e/app.e2e.mjs",
     "dist": "vite build && electron-builder --win portable"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "concurrently": "^10.1.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.5",
     "wait-on": "^9.5.1"
@@ -34,8 +36,19 @@
   "build": {
     "appId": "edu.cs235.custodyscale",
     "productName": "Custody Scale",
-    "directories": { "output": "release" },
-    "files": ["dist/**", "electron/**", "package.json"],
-    "extraResources": [{ "from": "../firmware/velxio", "to": "velxio" }]
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../firmware/velxio",
+        "to": "velxio"
+      }
+    ]
   }
 }
