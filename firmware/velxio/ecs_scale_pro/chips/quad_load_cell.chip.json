@@ -1,0 +1,12 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "4x load cell + HX711",
+  "author": "ECS team",
+  "license": "MIT",
+  "description": "Simulated tray on four 3 kg load cells, one HX711 each, shared clock. MASS, POSX and POSY are the bundle on the tray, not real pins.",
+  "pins": ["VCC", "GND", "SCK", "DT1", "DT2", "DT3", "DT4", "MASS", "POSX", "POSY", "CUT"],
+  "attributes": [
+    { "name": "noise_g", "type": "float", "default": 0.045, "min": 0, "max": 5, "step": 0.005 },
+    { "name": "spread_pct", "type": "float", "default": 1.0, "min": 0, "max": 5, "step": 0.1 }
+  ]
+}
