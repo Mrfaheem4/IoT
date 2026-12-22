@@ -1,4 +1,4 @@
-import { GraduationCap, Building2, Users, Undo2, CircleX, Check } from 'lucide-react';
+import { GraduationCap, Building2, Users, Undo2, CircleX, Check, TriangleAlert, Clock } from 'lucide-react';
 import { useStore, stageSlots } from '../lib/store.js';
 import { papers } from '../lib/core.js';
 import { Count, Result, fmtG, fmtTime, icon } from './ui.jsx';
@@ -12,6 +12,10 @@ export default function Handover({ bundle }) {
   const lost = slots.find((s) => s.drop);
   const last = [...slots].reverse().find((s) => s.record);
   const word = lost ? papers.noun(types, lost.record.paper_type, lost.drop.n, lost.record.mode) : '';
+  // Only claim what the weighings support: a CHECK cannot be compared, and one weighing has nothing to compare with.
+  const weighed = slots.filter((s) => s.record).map((s) => s.record);
+  const [Icon, text] = weighed.some((r) => r.result === 'CHECK') ? [TriangleAlert, 'A weighing needs a recount before the handovers can be compared']
+    : weighed.length < 2 ? [Clock, 'Weigh the next handover to compare the two'] : [Check, 'No loss found between the handovers weighed so far'];
   return (
     <div>
       <ol className="grid grid-cols-4">
@@ -32,7 +36,7 @@ export default function Handover({ bundle }) {
       {bundle && (
         <p className={`mt-5 flex items-start gap-2 rounded-control px-3 py-3 ${lost ? 'border border-missing/50 text-fg' : 'bg-deep text-fg2'}`} data-testid="handover-summary">
           {lost ? <><CircleX {...icon} className="mt-0.5 flex-none text-missing" /><span><b>{lost.drop.approx ? 'About ' : ''}{lost.drop.n} {word} lost between {lost.from} and {lost.label}.</b> Recount by hand, then escalate.</span></>
-            : <><Check {...icon} className="mt-0.5 flex-none" />No papers lost between the handovers weighed so far</>}
+            : <><Icon {...icon} className="mt-0.5 flex-none" />{text}</>}
         </p>
       )}
     </div>
