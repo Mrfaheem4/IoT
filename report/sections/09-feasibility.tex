@@ -1,0 +1,39 @@
+\section{Feasibility}\label{sec:feas}
+
+\subsection{Technical Feasibility}
+Table~\ref{tab:tech} summarizes the main parts. The key question is whether one missing booklet can be detected.
+
+\begin{table}[!t]
+\caption{Technical Feasibility}\label{tab:tech}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{22mm}L{17mm}Y@{}}
+\toprule
+\textbf{Part} & \textbf{Feasible?} & \textbf{Reason}\\
+\midrule
+Weighing & Yes & Load cells with an HX711 are widely used in low-cost scales~\cite{sparkfun-hx711}.\\
+Counting & Yes, with a baseline & A fixed average weight is not reliable enough for large bundles.\\
+Local alerts & Yes & Shown working in Tinkercad.\\
+Wi-Fi and MQTT & Yes & Supported on the ESP32~\cite{emqx} and tried in Velxio.\\
+Campus Wi-Fi & Needs approval & The ESP32 supports enterprise Wi-Fi~\cite{esp32ent}, but NUST must allow the device.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Assume that booklets weigh 40~g on average with a standard deviation of 2~g. For a bundle of 50, the total varies by about
+\begin{equation}
+\sigma_{T}=2\sqrt{50}\approx 14~\text{g}.
+\end{equation}
+The count in~\eqref{eq:count} becomes wrong when the total is off by more than half a booklet, or 20~g. That is only $1.4\,\sigma_{T}$, so roughly 16\% of complete bundles would show a wrong count. This is why the proposed device uses a baseline weight. When the same booklets are weighed again, this variation cancels, and only sensor noise and moisture remain. Both assumed values must be checked by weighing real booklets.
+
+Power is not a concern. We estimate a typical current of about 150~mA at 5~V. A 10,000~mAh power bank with 6,000~mAh usable would then last about 40~hours.
+
+\subsection{Operational Feasibility}
+\begin{itemize}
+\item \textbf{Fit with current work.} Bundles are already handed over in person. We estimate that the scale adds one to two minutes.
+\item \textbf{Training.} The user enters a PIN and a count, places the bundle and reads one message. A one-page guide and a short demonstration should be enough.
+\item \textbf{After an alarm.} Staff recount by hand, seal the bundle and report to the examinations office. NUST would need to approve this procedure.
+\item \textbf{Room needs.} Each point needs a table and a power socket or power bank.
+\item \textbf{Rollout.} Start with a few units in mock examinations, then one school, then the others.
+\end{itemize}
+
+The scale supports the existing process. It does not replace signatures or the judgment of staff.

@@ -1,0 +1,11 @@
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+This report proposed a scale that checks the number of answer booklets at every handover. The local part works in simulation: the Tinkercad circuit gave the correct result for a complete bundle, a bundle with one booklet missing, and an empty tray. A desktop application showed how staff could follow a bundle and see where a booklet was lost, using simulated data. One physical unit would cost about \Rs5,400, using parts that are easy to buy. The design is feasible for booklet bundles if a baseline weight is used. It supports seals and signatures but cannot replace them.
+
+The next steps are to:
+\begin{enumerate}
+\item weigh real NUST booklets to replace the assumed 40~g and 2~g;
+\item build one unit with an ESP32 and a load cell, and measure its accuracy;
+\item use one MQTT broker with TLS and confirmed delivery, and connect it to a server;
+\item confirm the handover procedure with the examinations office and run a small trial.
+\end{enumerate}

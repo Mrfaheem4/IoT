@@ -1,0 +1,39 @@
+\section{System Design}\label{sec:design}
+
+Fig.~\ref{fig:flow} shows the logic of the sketch. The device tares when it starts. After the correct PIN and an expected count from 1 to 99, pressing \code{\#} starts a weighing. The controller takes five readings. If they differ by 20~g or more, which is half a booklet, it shows ``Hold still...'' and gives no result.
+
+A steady reading is then checked. A net weight that is negative, above 5~kg or below half a booklet gives ``check bundle''. Otherwise the count from~\eqref{eq:count} is compared with the expected count. The result is shown first and the record is printed afterwards. In the real device this order means the user never waits for the network.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>={Latex[length=1.6mm]},node distance=3.4mm,
+  pr/.style={draw,align=center,minimum height=5mm,text width=33mm,inner sep=2pt},
+  st/.style={pr,rounded corners=2.4mm},
+  de/.style={draw,diamond,aspect=2.7,align=center,inner sep=0.5pt},
+  re/.style={draw,align=center,text width=19mm,inner sep=2pt,minimum height=6mm}]
+\node[st] (a) {Start and tare};
+\node[pr,below=of a] (b) {Enter PIN, then expected count};
+\node[pr,below=of b] (c) {Press \code{\#}: take five readings};
+\node[de,below=of c] (d) {steady?};
+\node[de,below=of d] (e) {weight in\\range?};
+\node[pr,below=of e] (f) {count = round(net / 40 g)};
+\node[de,below=of f] (g) {count =\\expected?};
+\node[de,below=of g] (h) {count $<$\\expected?};
+\node[re,right=9mm of d] (d1) {Hold still...};
+\node[re,right=9mm of e] (e1) {check bundle\\yellow, 2 beeps};
+\node[re,right=9mm of g] (g1) {Count OK\\green, 1 beep};
+\node[re,right=9mm of h] (h1) {N MISSING\\red, long beep};
+\node[re,below=of h] (x) {N EXTRA\\yellow, 2 beeps};
+\node[pr,below=of x] (p) {Print record on Serial Monitor};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\draw[->] (d)--node[right]{yes}(e);\draw[->] (e)--node[right]{yes}(f);\draw[->] (f)--(g);
+\draw[->] (g)--node[right]{no}(h);\draw[->] (h)--node[right]{no}(x);\draw[->] (x)--(p);
+\draw[->] (d)--node[above]{no}(d1);\draw[->] (e)--node[above]{no}(e1);
+\draw[->] (g)--node[above]{yes}(g1);\draw[->] (h)--node[above]{yes}(h1);
+\draw[->] (d1.north)|-(c.east);
+\coordinate (r) at ([xshift=3.5mm]e1.east);
+\draw (e1.east)--(r);\draw (g1.east)--(g1.east-|r);\draw (h1.east)--(h1.east-|r);
+\draw[->] (r)|-(p.east);
+\end{tikzpicture}
+\caption{Flowchart of the simulated edge logic. The next weighing starts again at the \code{\#} key.}\label{fig:flow}
+\end{figure}

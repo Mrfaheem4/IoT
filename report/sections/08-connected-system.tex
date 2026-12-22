@@ -1,0 +1,33 @@
+\section{Proposed Connection to the Internet}\label{sec:connected}
+
+Nothing in this section is simulated in Tinkercad, which has no Wi-Fi or MQTT part. It describes how a physical version would be connected. Section~\ref{sec:software} covers what was tried in software.
+
+\subsection{Network and Records}
+In the physical device, an ESP32 replaces the Arduino Uno and a load cell with an HX711 replaces the force sensor. The ESP32 joins the campus Wi-Fi and publishes each record to an MQTT broker over TLS, a connection that existing ESP32 libraries support~\cite{emqx}. Listing~\ref{lst:json} is an example. It holds no student names or marks.
+
+\begin{lstlisting}[language={},float=!t,caption={Example record in the proposed system (long values shortened).},label=lst:json]
+{"v":1, "scale_id":"DEMO-SCALE-01", "seq":42,
+ "ts":"2026-12-28T09:15:30Z",
+ "bundle_id":"DEMO-0007", "stage":"hall",
+ "expected":40, "net_g":1560, "count":39,
+ "result":"MISSING", "missing":1,
+ "prev_hash":"9f2c...", "hash":"44da...",
+ "hmac":"7be0..."}
+\end{lstlisting}
+
+Three fields protect the record. The signature (\code{hmac}) shows which scale sent it. The sequence number (\code{seq}) lets the server refuse a repeated record. The hash is calculated from the record and the hash before it:
+\begin{equation}
+h_{i}=\operatorname{SHA256}(r_{i}\,\|\,h_{i-1}).
+\end{equation}
+Editing an old record therefore breaks every later link. This makes tampering visible. It does not prevent it.
+
+If the Wi-Fi fails, the ESP32 stores its records and sends them in order later. The local result still works.
+
+\subsection{Moving from the Simulation to a Real Device}
+The counting rule and the user steps stay the same. Four things change:
+\begin{enumerate}
+\item The load cell and HX711 replace the force sensor, and a known weight is used to calibrate them.
+\item The ESP32 replaces the Arduino Uno. Its pins work at 3.3~V, so the wiring must be checked again.
+\item The record is sent over MQTT as well as printed on the Serial Monitor.
+\item The clock is set from the network, so that each record has the correct time.
+\end{enumerate}

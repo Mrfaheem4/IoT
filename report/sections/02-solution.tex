@@ -1,0 +1,38 @@
+\section{Proposed Solution}\label{sec:solution}
+
+We propose an IoT weighing station at each handover point. A handover has five steps:
+\begin{enumerate}
+\item The person handing over the bundle enters a PIN on the keypad, then the expected count.
+\item The bundle is placed on the scale, and the controller waits for a steady reading.
+\item The controller calculates the count from the net weight:
+\begin{equation}
+n=\operatorname{round}\!\left(\frac{W-W_{\mathrm{tare}}}{w_{b}}\right)\label{eq:count}
+\end{equation}
+where $W$ is the measured weight, $W_{\mathrm{tare}}$ is the weight of the empty tray and $w_{b}$ is the average weight of one booklet.
+\item It compares $n$ with the expected count and shows the result at once on the display, LEDs and buzzer.
+\item In the connected version, it sends a record to a server, and a dashboard shows the history of the bundle.
+\end{enumerate}
+
+\subsection{Baseline Weight}
+Booklets do not all weigh the same. In the proposed device, the bundle is counted by hand at the first handover and its net weight is stored as a \emph{baseline}. Later handovers are compared with that baseline. The same booklets are weighed each time, so differences between booklets cancel out. Section~\ref{sec:feas} shows why this matters. The Tinkercad sketch uses the simpler rule in~\eqref{eq:count} with a fixed $w_{b}$ of 40~g.
+
+\subsection{What Is Simulated and What Is Proposed}
+Table~\ref{tab:boundary} separates the two. In this report, \Sim\ marks a part that was built and run in Tinkercad, and \Prop\ marks a part that is only proposed. \Vel\ marks extra work in Velxio~\cite{velxio}, an open-source simulator that supports the ESP32. The submitted circuit is the Tinkercad one.
+
+\begin{table}[!t]
+\caption{Simulated and Proposed Parts}\label{tab:boundary}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{0.25\columnwidth}Y@{}}
+\toprule
+\textbf{Status} & \textbf{Parts}\\
+\midrule
+Simulated in Tinkercad \Sim & Arduino Uno, force sensor (in place of the load cell), keypad, PIN check, counting rule, LCD, LEDs, buzzer, Serial Monitor messages\\
+\addlinespace
+Simulated in Velxio \Vel & ESP32, HX711 with a simulated load, Wi-Fi, and MQTT without encryption to the desktop application\\
+\addlinespace
+Proposed only \Prop & All physical hardware, TLS encryption, server and database, RFID, tamper switch, baseline weight\\
+\addlinespace
+Software prototypes & Web dashboard and desktop application. They use simulated records and are not connected to the Tinkercad circuit\\
+\bottomrule
+\end{tabularx}
+\end{table}

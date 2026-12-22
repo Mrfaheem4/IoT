@@ -1,0 +1,41 @@
+\section{Components and Estimated Cost}\label{sec:cost}
+
+\subsection{Component Choices}
+\begin{itemize}
+\item \textbf{5~kg load cell}~\cite{sparkfun-tal220}. At an assumed 40~g per booklet, 30 to 50 booklets weigh 1.2 to 2.0~kg. The 5~kg range leaves room for a tray and for heavier booklets. A 1~kg cell would be too small.
+\item \textbf{HX711 amplifier.} A 24-bit converter made for load cells~\cite{adafruit-hx711}. Its resolution is far finer than the 40~g step between booklets.
+\item \textbf{ESP32 board.} It has built-in Wi-Fi and 520~KB of SRAM~\cite{esp32ds}, enough for an encrypted connection. The Arduino Uno has 2~KB and no Wi-Fi, so it is used only in the simulation.
+\item \textbf{Keypad, 16$\times$2 LCD, three LEDs and a buzzer.} These are cheap and readable without a phone or computer. The sound helps when the user is not looking at the display.
+\end{itemize}
+
+\subsection{Cost of One Unit}
+Table~\ref{tab:bom} estimates the cost of one device. Prices were collected from Pakistani online shops~\cite{digilog} in December 2026 and will change. Items marked * are our own estimates.
+
+\begin{table}[!t]
+\caption{Estimated Cost of One Proposed Unit}\label{tab:bom}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Yr@{}}
+\toprule
+\textbf{Part} & \textbf{Cost (Rs)}\\
+\midrule
+5~kg bar load cell & 500\\
+HX711 amplifier module & 150\\
+ESP32 development board & 1,250\\
+4$\times$4 membrane keypad & 150\\
+16$\times$2 LCD with I\textsuperscript{2}C module* & 500\\
+LEDs, resistors, buzzer, transistor* & 150\\
+Circuit board, wires, tamper switch* & 400\\
+Platform, bolts and enclosure* & 1,500\\
+5~V adapter or power bank* & 800\\
+\midrule
+\textbf{Total per unit} & \textbf{5,400}\\
+Optional RFID reader and tags* & 450\\
+\textbf{Total with RFID} & \textbf{5,850}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Tinkercad version costs nothing, because no hardware is bought.
+
+\subsection{Cost of a Rollout}
+The number of exam halls at NUST was not found, so this is an illustration only. Thirty units with RFID cost \Rs175,500. Adding three spares (\Rs17,550), calibration weights (\Rs8,000) and 200 RFID badges (\Rs10,000) gives about \Rs211,000, or roughly \Rs7,000 per hall. This assumes an existing NUST server and does not price staff time.
