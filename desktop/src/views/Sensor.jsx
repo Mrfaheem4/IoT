@@ -31,17 +31,17 @@ function Slot() {
 function VelxioSteps() {
   const { panel, prefix, role } = useStore();
   const m = panel.message;
-  const [paperKeys, setPaperKeys] = useState(false);
-  useEffect(() => { appInfo().then((i) => setPaperKeys(!!i.paperKeys)); }, []);
+  const [has, setHas] = useState({});
+  useEffect(() => { appInfo().then((i) => setHas(i.controls || {})); }, []);
   return (
     <section>
       <h2 className="mb-3 text-base">Use the Velxio sensor</h2>
       <ol className="list-decimal space-y-2 pl-5 text-fg2 marker:text-fg3">
         <li>Load the scale. This adds the ESP32, load cell, keypad and display with this app's topic</li>
         <li>Press Run in Velxio and wait until the display shows the handover</li>
-        <li>Click the load cell and set the weight in grams</li>
-        {paperKeys && <li>On the keypad, choose the paper type: <kbd className="code">1</kbd> to <kbd className="code">6</kbd>, then <kbd className="code">D</kbd></li>}
-        <li>Type the expected count on the keypad, then <kbd className="code">#</kbd> to weigh and send. <kbd className="code">*</kbd> tares, <kbd className="code">A</kbd> is the next handover, <kbd className="code">B</kbd> a new bundle</li>
+        <li>{has.knob ? 'Turn the load knob to set the weight, from 0 to 6,000 g' : 'Click the load cell and set the weight'}</li>
+        {has.paperKeys && <li>On the keypad, choose the paper type: <kbd className="code">1</kbd> to <kbd className="code">6</kbd>, then <kbd className="code">D</kbd></li>}
+        <li>Type the expected count on the keypad, then <kbd className="code">#</kbd> to weigh and send. <kbd className="code">*</kbd> tares, <kbd className="code">A</kbd> is the next handover, <kbd className="code">B</kbd> a new bundle. Hold each key until the display changes</li>
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="btn btn-primary" disabled={!panel.ready || panel.loading || !can(role, 'sim')} onClick={loadProject}><Upload {...icon} />Load the scale</button>

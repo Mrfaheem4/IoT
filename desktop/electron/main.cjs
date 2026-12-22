@@ -22,8 +22,9 @@ function velxioDir() {
 function writeVlx(prefix) {
   const { buildVlx } = require(path.join(velxioDir(), 'make-vlx.js'));
   const file = path.join(app.getPath('userData'), 'ecs-scale-esp32.vlx');
-  fs.writeFileSync(file, JSON.stringify(buildVlx(prefix), null, 2));
-  return file;
+  const project = buildVlx(prefix);
+  fs.writeFileSync(file, JSON.stringify(project, null, 2));
+  return { file, parts: project.components.map((c) => c.id) };
 }
 
 function createWindow() {
@@ -146,7 +147,7 @@ ipcMain.handle('velxio:probe', async (_e, input) => {
 
 // Save the Velxio project with this app's topic prefix, for a manual import.
 ipcMain.handle('velxio:save', async (_e, prefix) => {
-  const src = writeVlx(prefix);
+  const { file: src } = writeVlx(prefix);
   const { canceled, filePath } = await dialog.showSaveDialog({
     title: 'Save the scale project for Velxio',
     defaultPath: path.join(app.getPath('documents'), 'ecs-scale-esp32.vlx'),
@@ -163,7 +164,7 @@ ipcMain.handle('velxio:save', async (_e, prefix) => {
 ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
   const wc = webContents.fromId(webContentsId);
   if (!wc || wc.getType() !== 'webview' || !sameOrigin(wc.getURL(), velxio.origin)) return { ok: false, error: 'Velxio panel not ready' };
-  const file = writeVlx(prefix);
+  const { file, parts } = writeVlx(prefix);
   const dbg = wc.debugger;
   let attached = false;
   try {
@@ -182,13 +183,13 @@ ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
     }
     if (!target) return { ok: false, error: 'Import button not found. Open the Velxio editor first.' };
     await dbg.sendCommand('DOM.setFileInputFiles', { nodeId: target, files: [file] });
-    // Stay attached until Velxio shows the sketch, and close the "Start a new
+    // Stay attached until Velxio shows every part of the project, and close the "Start a new
     // project" box it opens after an import (its Cancel keeps the import).
     const check = `(() => {
       const ov = document.querySelector('.new-project-overlay');
       if (ov) { const c = [...ov.querySelectorAll('button')].find(b => b.textContent.trim() === 'Cancel'); if (c) c.click(); }
-      const t = document.body.innerText;
-      return t.includes('HX711') && t.includes('Membrane Keypad') && t.includes('sketch.ino') && !document.querySelector('.new-project-overlay');
+      const shown = new Set([...document.querySelectorAll('[data-component-id]')].map(e => e.dataset.componentId));
+      return ${JSON.stringify(parts)}.every(id => shown.has(id)) && !document.querySelector('.new-project-overlay');
     })()`;
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 400));
@@ -203,11 +204,15 @@ ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
   }
 });
 
-// The sketch in firmware/ may or may not let the keypad choose a paper type. The Sensor page only explains keys that exist.
-function sketchHasPaperKeys() {
-  try { return fs.readFileSync(path.join(velxioDir(), 'ecs_scale_esp32', 'ecs_scale_esp32.ino'), 'utf8').includes('paper_type'); } catch { return false; }
+// What the project in firmware/velxio offers. The Sensor page only explains controls that exist.
+function projectControls() {
+  try {
+    const { buildVlx } = require(path.join(velxioDir(), 'make-vlx.js'));
+    const p = buildVlx('ecs-demo-0000000000');
+    return { knob: p.components.some((c) => c.id === 'load'), paperKeys: JSON.stringify(p.fileGroups).includes('paper_type') };
+  } catch { return { knob: false, paperKeys: false }; }
 }
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir, paperKeys: sketchHasPaperKeys() }));
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir, controls: projectControls() }));
 
 app.whenReady().then(() => {
   // Deny camera, microphone, location and the like for every page in the app.
