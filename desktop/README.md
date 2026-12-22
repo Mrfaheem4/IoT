@@ -30,7 +30,7 @@ The end-to-end checks need a display. They use a temporary data folder and a sta
 ## Use the Velxio sensor
 
 1. Start Velxio on this computer. The app looks for it at `http://127.0.0.1:3080/editor/`.
-2. Open **Sensor** and press **Load the scale**. The app imports the circuit, the sketch and its libraries, and writes this installation's topic into the sketch.
+2. Open **Sensor** and press **Load the scale**. The app imports the circuit, the sketch and its libraries, and writes this installation's topic into the sketch. It also closes Velxio's "Start a new project" box. If that box ever shows again, press **Cancel**. Any other choice replaces the scale.
 3. Press **Run** in Velxio. The first compile can take a minute or two. Wait until the display shows the handover.
 4. Turn the load knob to set the weight, from 0 to 6,000 g. One booklet is 40 g, so 30 booklets is 1,200 g.
 5. Type the expected count on the keypad, then press `#`. Hold each key until the display changes, because Velxio can miss a quick press on a busy computer. The result shows on the LCD and LEDs, and the same record appears in the app.

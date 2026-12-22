@@ -19,7 +19,9 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 /* ---------- the stand-in for Velxio ---------- */
 let loads = 0;
 const page = () => `<!doctype html><title>Velxio stand-in</title><body style="margin:0;background:#15161f;color:#c4c5c9;font:18px sans-serif">
-<div style="padding:32px"><h1>Velxio stand-in for tests</h1><p>load <b id=l>${++loads}</b>, tick <b id=n>0</b>, frame <b id=f>0</b></p><input id=i placeholder="type here"><a id=out href="http://127.0.0.1:9/">out</a></div>
+<div style="padding:32px"><h1>Velxio stand-in for tests</h1><p>load <b id=l>${++loads}</b>, tick <b id=n>0</b>, frame <b id=f>0</b></p><input id=i placeholder="type here"><a id=out href="http://127.0.0.1:9/">out</a><input type=file accept=".vlx" id=imp hidden><p id=parts></p></div>
+<script>window.cancelled=0;imp.onchange=async()=>{const p=JSON.parse(await imp.files[0].text());parts.innerHTML=p.components.map(c=>'<i data-component-id="'+c.id+'"></i>').join('');
+setTimeout(()=>{const d=document.createElement('div');d.className='new-project-overlay';d.innerHTML='<button>Blank</button><button>Cancel</button>';d.children[0].onclick=()=>{parts.innerHTML='';d.remove()};d.children[1].onclick=()=>{window.cancelled++;d.remove()};document.body.append(d)},1500)};</script>
 <script>window.loadId=${loads};window.n=0;window.frames_=0;setInterval(()=>{n.textContent=++window.n},100);(function r(){f.textContent=++window.frames_;requestAnimationFrame(r)})()</script>`;
 const stub = () => new Promise((ok) => { const s = http.createServer((_q, r) => { r.setHeader('content-type', 'text/html'); r.end(page()); }); s.listen(0, '127.0.0.1', () => ok(s)); });
 
@@ -75,6 +77,13 @@ async function sensorWindow(ctx, step) {
   await win.waitForFunction(() => document.querySelector('webview'), null, { timeout: 15000 });
   await win.waitForFunction(() => !document.querySelector('[data-testid=velxio-state]'), null, { timeout: 15000 });
   step('the panel opens by itself once the address answers');
+
+  // Like Velxio, the stand-in opens its "new project" box a moment after the scale is already shown.
+  await win.getByRole('button', { name: 'Load the scale' }).click();
+  await win.getByText('Loaded. Press Run in Velxio').waitFor({ timeout: 15000 });
+  const box = await win.evaluate(() => document.querySelector('webview').executeJavaScript('({ open: !!document.querySelector(".new-project-overlay"), cancelled: window.cancelled, parts: document.querySelectorAll("[data-component-id]").length })'));
+  assert.ok(!box.open && box.cancelled === 1 && box.parts > 0, 'Velxio dialog left open: ' + JSON.stringify(box));
+  step('Load the scale also cancels the "new project" box Velxio opens late');
 
   await win.evaluate(() => { document.querySelector('webview').executeJavaScript('document.getElementById("i").value = "kept"'); document.querySelector('webview').dataset.mark = 'same'; });
   await win.waitForTimeout(400);

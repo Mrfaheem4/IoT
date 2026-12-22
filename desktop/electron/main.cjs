@@ -183,18 +183,26 @@ ipcMain.handle('velxio:load', async (_e, { webContentsId, prefix }) => {
     }
     if (!target) return { ok: false, error: 'Import button not found. Open the Velxio editor first.' };
     await dbg.sendCommand('DOM.setFileInputFiles', { nodeId: target, files: [file] });
-    // Stay attached until Velxio shows every part of the project, and close the "Start a new
-    // project" box it opens after an import (its Cancel keeps the import).
+    // Velxio opens its "Start a new project" box once per page load, up to 2.5 s after the editor
+    // starts, so it can land on top of the imported scale. Any choice but Cancel replaces the scale.
+    // Report success only once that box was cancelled, or is too late to still appear.
     const check = `(() => {
-      const ov = document.querySelector('.new-project-overlay');
-      if (ov) { const c = [...ov.querySelectorAll('button')].find(b => b.textContent.trim() === 'Cancel'); if (c) c.click(); }
+      const w = window, ov = document.querySelector('.new-project-overlay');
+      if (ov) {
+        const c = [...ov.querySelectorAll('button')].find(b => b.textContent.trim() === 'Cancel');
+        if (c) { c.click(); w.__ecsStarterClosed = true; }
+        return false;
+      }
       const shown = new Set([...document.querySelectorAll('[data-component-id]')].map(e => e.dataset.componentId));
-      return ${JSON.stringify(parts)}.every(id => shown.has(id)) && !document.querySelector('.new-project-overlay');
+      return ${JSON.stringify(parts)}.every(id => shown.has(id)) && (w.__ecsStarterClosed ? 'closed' : 'open');
     })()`;
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 400));
+    let shownAt = 0;
+    for (let i = 0; i < 80; i++) {
+      await new Promise((r) => setTimeout(r, 250));
       const { result } = await dbg.sendCommand('Runtime.evaluate', { expression: check, returnByValue: true });
-      if (result.value === true) return { ok: true, path: file };
+      if (!result.value) continue;
+      shownAt = shownAt || Date.now();
+      if (result.value === 'closed' || Date.now() - shownAt > 4000) return { ok: true, path: file };
     }
     return { ok: false, error: 'Velxio did not show the project. Try again, or use Save .vlx and File → Import project.' };
   } catch (err) {
