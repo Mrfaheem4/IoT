@@ -1,0 +1,209 @@
+% ============================================================
+%  Exam Script Chain-of-Custody Scale -- Feasibility Report
+%  CS235 Internet of Things, NUST
+%  Engine: XeLaTeX (compile with Tectonic or Overleaf/XeLaTeX)
+% ============================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ---------- Page geometry ----------
+\usepackage[a4paper,left=18mm,right=18mm,top=20mm,bottom=22mm,headheight=12pt,headsep=5mm,footskip=10mm,columnsep=7mm]{geometry}
+
+% ---------- Fonts (Times-like serif: TeX Gyre Termes) ----------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic]
+
+% ---------- Packages ----------
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage[inline]{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{soul}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{chngcntr}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+
+% ---------- Colours: black and white report ----------
+% The old house-colour names are kept so the section files still compile,
+% but they all resolve to black/white/grey. Only the flags and the
+% highlighter stay coloured.
+\definecolor{simteal}{gray}{0}
+\definecolor{propblue}{gray}{0}
+\definecolor{secamber}{gray}{0}
+\definecolor{ink}{gray}{0}
+\definecolor{neutral}{gray}{0.35}
+\definecolor{tintS}{gray}{1}
+\definecolor{tintP}{gray}{1}
+\definecolor{tintSec}{gray}{1}
+\definecolor{tintN}{gray}{1}
+\definecolor{hairline}{gray}{0}
+\definecolor{linkblue}{gray}{0}
+% Flags that must stay visible until resolved (removed before submission)
+\definecolor{flagconfirm}{HTML}{C2185B} % magenta: [TO CONFIRM]
+\definecolor{flagverify}{HTML}{D32F2F}  % red: [VERIFY]
+% Highlighter pen (sparing: key sentences only)
+\definecolor{hlyellow}{HTML}{FFF176}
+\sethlcolor{hlyellow}
+
+\hypersetup{colorlinks=false,pdfborder={0 0 0},
+  pdftitle={Exam Script Chain-of-Custody Scale: Feasibility Report},
+  pdfsubject={CS235 Internet of Things, NUST}}
+
+\pdfstringdefDisableCommands{%
+  \def\Sbadge{(S)}\def\Pbadge{(P)}\def\Dbadge{(prototype)}\def\Secbadge{(security)}}
+% ---------- Flags ----------
+\DeclareRobustCommand{\toconfirm}[1]{\leavevmode{\color{flagconfirm}\bfseries[TO CONFIRM: #1]}}
+\DeclareRobustCommand{\verify}[1]{\leavevmode{\color{flagverify}\bfseries[VERIFY: #1]}}
+
+% ---------- S / P tags (plain text) ----------
+\DeclareRobustCommand{\Sbadge}{\textup{(S)}}
+\DeclareRobustCommand{\Pbadge}{\textup{(P)}}
+\DeclareRobustCommand{\Dbadge}{\textup{(\textsc{prototype})}}
+\DeclareRobustCommand{\Secbadge}{\textup{(\textsc{security})}}
+
+% ---------- THE placeholder macro ----------
+% \placeholder[<width>][<box height>]{<label>}{<caption>}{<what goes here>}
+% Replace each call with \includegraphics + \captionof when the figure exists.
+\NewDocumentCommand{\placeholder}{O{\linewidth} O{4cm} m m m}{%
+  \begin{minipage}[t]{#1}\centering
+  \begin{tikzpicture}
+    \node[draw=black,line width=0.5pt,minimum width=\linewidth-1pt,minimum height=#2,
+          text width=\linewidth-10mm,align=center,inner xsep=0pt,inner ysep=6pt,outer sep=0pt]
+      {{\bfseries\small PLACEHOLDER: Figure~\thesection.\the\numexpr\value{figure}+1\relax}\\[3pt]
+       {\footnotesize #5}};
+  \end{tikzpicture}
+  \captionsetup{justification=raggedright,singlelinecheck=true}\captionof{figure}{#4}\label{#3}
+  \end{minipage}%
+}
+% Style line added to every diagram placeholder note
+\newcommand{\bwnote}{\\[2pt]\textit{Draw as a black-and-white textbook figure: thin black boxes, bold UPPERCASE block titles, serif labels; solid border = simulated, dashed border = proposed; dashed outer boundary labelled ``security boundary''; simple filled arrowheads; one legend line.}}
+
+% ---------- Headings ----------
+\titleformat{\section}{\sffamily\bfseries\small\raggedright}{\thesection}{0.8em}{\MakeUppercase}
+\titleformat{\subsection}{\sffamily\bfseries\small\raggedright}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{5pt plus 2pt}{0.6em}
+\setcounter{secnumdepth}{3}
+
+% ---------- Captions ----------
+\captionsetup{font=small,labelfont=bf,labelsep=colon,justification=justified,
+  singlelinecheck=true,skip=5pt}
+\captionsetup[table]{position=top,skip=4pt}
+
+% ---------- Lists, paragraphs ----------
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,leftmargin=1.4em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt plus 0.5pt}
+\linespread{1.04}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.15}
+\arrayrulecolor{black}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% Float placement: top-aligned float pages, generous fractions
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{10pt plus 1fil}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily CS235 IoT \textbullet\ Feasibility Report}
+\fancyhead[R]{\footnotesize\sffamily Exam Script Chain-of-Custody Scale}
+\fancyfoot[L]{\footnotesize\sffamily Submitted to CS235 Internet of Things, NUST, December 2026}
+\fancyfoot[R]{\footnotesize\sffamily\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\footnotesize\sffamily Submitted to CS235 Internet of Things, NUST, December 2026}\fancyfoot[R]{\footnotesize\sffamily\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Code listings ----------
+\lstdefinestyle{arduino}{
+  language=C++, basicstyle=\ttfamily\fontsize{8}{9.6}\selectfont,
+  keywordstyle=\bfseries, commentstyle=\itshape,
+  numbers=left, numberstyle=\tiny, numbersep=5pt, frame=lines, rulecolor=\color{black},
+  framesep=3pt, xleftmargin=14pt, xrightmargin=2pt, breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, tabsize=2,
+  morekeywords={byte,uint8_t,uint16_t,uint32_t,boolean,String}}
+\lstdefinestyle{json}{
+  basicstyle=\ttfamily\fontsize{8}{9.6}\selectfont,
+  frame=lines, rulecolor=\color{black}, framesep=3pt, xleftmargin=2pt,
+  xrightmargin=2pt, breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false}
+\lstset{style=arduino}
+\captionsetup[lstlisting]{font=small,labelfont=bf,labelsep=colon,singlelinecheck=false}
+
+% ---------- Plain (uncoloured) text blocks ----------
+% keybox: a titled block with no box -- bold run-in title, plain paragraph.
+\NewDocumentEnvironment{keybox}{O{}}{\par\smallskip\noindent\keyboxtitle{#1}}{\par\smallskip}
+\NewDocumentCommand{\keyboxtitle}{m}{\keyboxparse#1}
+\def\keyboxparse title=#1{\textbf{#1.}\enspace}
+% secband: security paragraph, plain
+\NewDocumentEnvironment{secband}{O{}}{\par}{\par}
+
+% Small helpers
+\newcommand{\Rs}{Rs\,}
+\newcommand{\pmx}{\ensuremath{\pm}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\input{sections/00-title}
+\input{sections/01-introduction}
+\input{sections/02-solution}
+\input{sections/03-components-cost}
+\input{sections/04-architecture}
+\input{sections/05-system-design}
+\input{sections/06-tinkercad}
+\input{sections/07-testing}
+\input{sections/08-connected-system}
+\input{sections/09-feasibility}
+\input{sections/10-limitations}
+\input{sections/11-conclusion}
+\input{sections/references}
+\input{sections/appendices}
+
+\end{document}

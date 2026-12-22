@@ -1,0 +1,36 @@
+% ============================================================
+\section{Technical and Operational Feasibility}\label{sec:feas}
+% ============================================================
+
+\subsection{Technical feasibility}
+\begin{table*}[tp]
+\centering\footnotesize
+\caption{Technical feasibility by aspect.}\label{tab:techfeas}
+\begin{tabularx}{\linewidth}{@{}L{30mm} L{24mm} Y@{}}
+\toprule
+Aspect & Verdict & Reasoning\\
+\midrule
+Sensing & Feasible & A 5\,kg cell with an HX711 resolves well under a gram after averaging \cite{adafruit-hx711,sparkfun-hx711}, far finer than the 40\,g booklet step.\\
+Counting (booklets) & Feasible, with the baseline design & Reliable against a stored baseline weight; weak with a small hand-counted sample (below).\\
+Local verdict and alarm & Feasible; simulated & Simple conditional logic, demonstrated in Tinkercad (Section~\ref{sec:testing}).\\
+Wi-Fi, MQTT, TLS & Feasible & Standard ESP32 pattern with \code{WiFiClientSecure} and PubSubClient \cite{hivemq,emqx}.\\
+eduroam (WPA2-Enterprise) & Feasible, needs IT approval & The ESP32 core supports it \cite{esp32ent}; whether NUST permits device accounts is unknown \toconfirm{NUST IT policy}.\\
+Dashboard and audit log & Feasible & Node-RED and MySQL on a virtual machine; prototype exists on simulated data.\\
+Tinkercad simulation & Partly & No load cell, HX711 or ESP32; the FSR and Serial Monitor stand in.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Can one missing booklet be detected?} Assume a mean booklet weight of $\mu = 40$\,g with a booklet-to-booklet standard deviation of $\sigma = 2$\,g (5\,\%) and a bundle of $N = 50$; both figures are assumptions until real booklets are weighed \toconfirm{measured $\mu$ and $\sigma$}. Natural variation of the total is $\sigma\sqrt{N} \approx 14$\,g, so one missing booklet (40\,g) is about $2.8\sigma$: detectable, but not certain. If the average weight came from a hand-counted sample of only 10 booklets, its error ($\sigma/\sqrt{10} \approx 0.63$\,g) would grow to about 32\,g over 50 booklets, nearly a whole booklet. With the \emph{baseline-weight design} the same booklets are weighed at every handover, so natural variation cancels; only sensor noise, moisture and envelope differences remain, and the threshold falls to about \pmx5--10\,g, well below one booklet. This agrees with counting-scale guidance that piece-weight variance and sample size dominate error \cite{mt-wp,mt-tips}.
+
+\textbf{Power.} Estimated draw on the 5\,V rail is about 140--170\,mA typical and 350\,mA peak during Wi-Fi transmission (ESP32 about 240\,mA when transmitting \cite{esp32ds}; other parts are estimates). A 10{,}000\,mAh power bank (about 6{,}000\,mAh usable, assumed) would last about 40\,hours, enough for an examination week; fixed counters can use a mains adapter.
+
+\subsection{Operational feasibility}
+\begin{itemize}
+  \item \textbf{Fits the existing process.} Bundles are already handed over at each stage; the scale adds an estimated 1--2 minutes per handover (tare, PIN, count, read verdict) \toconfirm{time a trial handover}.
+  \item \textbf{Training.} A one-page quick-start card (Appendix~\ref{app:manual}) and a ten-minute demonstration should be enough.
+  \item \textbf{Alarm procedure.} NUST must agree what happens after an alarm: recount by hand, seal the bundle, and escalate to the Controller of Examinations \toconfirm{office name and procedure}.
+  \item \textbf{Infrastructure.} Each handover room needs a socket or a charged power bank, and NUST IT support for the network and a server.
+  \item \textbf{Phased rollout.} Approval (4 weeks); a lab pilot with 3 units on mock exams; a live pilot in one school (9 units); then the remaining schools. Exit criteria: no false alarm in 50 booklet trials, and handovers under two minutes.
+  \item \textbf{Acceptance.} The scale is a decision-support tool: it does not replace signatures or the Examinations branch's judgement.
+\end{itemize}

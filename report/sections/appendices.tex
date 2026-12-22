@@ -1,0 +1,34 @@
+% ============================================================
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+% ============================================================
+\section{Full Arduino Sketch}\label{app:code}
+The complete sketch is submitted separately as \nolinkurl{exam_custody_scale.ino} \toconfirm{final file name}. It uses the Keypad and LiquidCrystal\_I2C libraries in Tinkercad; the proposed ESP32 build replaces the FSR read with the bogde HX711 library \cite{bogde} and adds the Wi-Fi and MQTT code of Section~\ref{sec:connected}.
+
+\begin{figure}[tbp]
+\centering
+\placeholder[\linewidth][3.4cm]{fig:fullcode}{Full Arduino sketch (Tinkercad version).}{Full code listing goes here: paste the final .ino into an \texttt{\textbackslash lstinputlisting} (about 2--3 pages at 7.6 pt), or keep this pointer if the page limit is reached.}
+\end{figure}
+
+\section{Build Manual Excerpt}\label{app:manual}
+The full build manual (bill of materials, wiring, Z-mount of the load cell, calibration, troubleshooting) is a separate document \toconfirm{manual file name or URL}. The quick-start card for invigilators reads:
+\begin{enumerate}[label=\textbf{\arabic*},itemsep=0pt]
+  \item Switch on and wait for \code{Ready}.
+  \item Clear the tray and press \code{*} to tare.
+  \item Enter your PIN.
+  \item Key in the expected count and press \code{\#}.
+  \item Place the bundle; wait for \code{Stable}.
+  \item Read the result: green OK; red \emph{N} MISSING (recount by hand, then call the exam office); yellow check bundle (reposition and retry).
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\placeholder[\linewidth][3.6cm]{fig:manual}{Build manual excerpt: proposed ESP32 wiring and quick-start card \Pbadge.}{One-page excerpt from the build manual: ESP32 + HX711 + keypad + LCD wiring figure (GPIO map from Section 6), next to the six-step quick-start card in large type.\bwnote}
+\end{figure}
+
+\section{Use of AI Tools}\label{app:ai}
+\begin{itemize}
+  \item \textbf{Research and drafting.} Claude (Anthropic) was used to compile background research, draft and edit report text, and draft the Arduino sketch and dashboard code. All sources were listed with links; items the assistant could not verify are flagged in this report, and the group checked the content before submission \toconfirm{group review completed}.
+  \item \textbf{Images.} Figures~\ref{fig:ai-before} and~\ref{fig:ai-after} are AI-generated concept visualizations \toconfirm{image tool used}. They were generated from text prompts only; no real campus photo was uploaded to an AI service, and no logos, people or campus security features are shown.
+  \item \textbf{Not AI-generated.} The Tinkercad circuit, the test screenshots and the dashboard screenshots are captured from the group's own work.
+\end{itemize}

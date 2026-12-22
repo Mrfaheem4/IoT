@@ -1,0 +1,38 @@
+% ============================================================
+\section{Proposed Connected System and Dashboard}\label{sec:connected}
+% ============================================================
+
+None of this section is simulated in Tinkercad, which has no Wi-Fi or MQTT. It describes how the design would be connected to the internet in a physical implementation \Pbadge, and the dashboard prototype \Dbadge\ that demonstrates the Application layer on simulated records.
+
+\subsection{Network and record format \Pbadge}
+Each scale's ESP32 joins a dedicated exam-device Wi-Fi network (or eduroam with a device account, subject to NUST IT approval) and publishes to an MQTT broker over TLS on port 8883 \cite{hivemq}. For a demonstration, HiveMQ Cloud's free tier (100 connections, 10\,GB/month, TLS only) is enough \cite{hivemq}; for a rollout, a self-hosted Mosquitto broker on a NUST server keeps exam metadata on campus. Records use QoS\,1 on the topic \nolinkurl{nust/exam/<campus>/<hall>/<scale_id>/handover}, and each device may publish only under its own ID. A record contains no student names or marks:
+
+\begin{lstlisting}[style=json,float=*tp,caption={Example custody record (proposed JSON payload).},label={lst:json}]
+{"v":1, "scale_id":"SC-H12-03", "seq":1042, "ts":"2027-01-05T09:41:07Z", "bundle_id":"B-0087",
+ "stage":"HALL_TO_OFFICE", "from":"INV-2231", "expected":30, "net_g":1162.4, "apw_g":40.1,
+ "count":29, "result":"MISSING", "missing":1, "prev_hash":"9f2c...", "hmac":"7be0..."}
+\end{lstlisting}
+
+The HMAC (a per-device key) proves which scale sent the record; the sequence number lets the server reject replays and detect gaps; and the server links records with $h_n = \text{SHA-256}(h_{n-1} \,\|\, \text{record}_n)$, so editing any old record breaks every later hash. This is tamper \emph{evidence}, not a distributed blockchain \cite{arxiv-exam}. If the network is down, the ESP32 appends records to a flash file and publishes them in order when the link returns; the LCD verdict never waits for the network. In Tinkercad, this transport is represented only by Serial Monitor lines.
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][4.6cm]{fig:topology}{Proposed network topology \Pbadge.}{Network topology: scale nodes (ESP32) in exam halls $\rightarrow$ dedicated exam SSID access point (eduroam path dotted, phone-hotspot fallback) $\rightarrow$ NUST LAN $\rightarrow$ MQTT broker + DB server $\rightarrow$ dashboard clients. All blocks dashed (P).\bwnote}\hfill
+\placeholder[0.485\linewidth][4.6cm]{fig:deploy}{NUST deployment map (illustrative schematic, not a real map) \Pbadge.}{Schematic deployment map: exam halls with scales $\rightarrow$ school exam office (server/dashboard, access point) $\rightarrow$ faculty offices; numbered custody arrows 1--3 (hall $\rightarrow$ office $\rightarrow$ faculty $\rightarrow$ office). School names to confirm.\bwnote}
+\end{figure*}
+
+\subsection{Dashboard prototype \Dbadge}
+To make the Application layer concrete, the group is building a static web dashboard \toconfirm{hosted Vercel URL; check the feature list against the final build}. It is a \textbf{prototype driven by simulated records}: records are generated in the browser (a simulator panel injects the T1--T3 scenarios, extra booklets, tamper and replay events) or sent through a public MQTT broker over secure WebSockets, with an automatic fall-back to the in-page simulator. \hl{It is not connected to the Tinkercad circuit, and every view carries a ``simulated data'' ribbon.} Its main views are:
+\begin{itemize}
+  \item a live weight, count and verdict panel that applies the same counting rule as the sketch;
+  \item a custody timeline per bundle (hall $\rightarrow$ office $\rightarrow$ faculty $\rightarrow$ office) that highlights the handover where the count dropped, and an alerts feed;
+  \item a hash-chain view in which editing one record turns every later link red, and a list of rejected replayed or unsigned records;
+  \item role views for invigilator, exam office, faculty and auditor (a user-interface demonstration, not real authentication).
+\end{itemize}
+In the proposed system these checks run on the server (layer 4); in the prototype, the browser plays that role.
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][4.4cm]{fig:dash1}{Dashboard prototype: overview and custody timeline. Driven by simulated records; not connected to the Tinkercad circuit.}{Dashboard screenshot: bundle table with status chips and the timeline of one bundle showing ``29/30, 1 MISSING'' at the office handover; SIMULATED DATA ribbon visible.}\hfill
+\placeholder[0.485\linewidth][4.4cm]{fig:dash2}{Dashboard prototype: hash-chain verifier and rejected records. Simulated records only.}{Dashboard screenshot: chain view with one edited record and later links red; rejected list showing ``replay: seq <= last''.}
+\end{figure*}
+
+\textbf{Optional second simulation.} An ESP32 version of the sketch in the Velxio simulator, publishing the same JSON record to the same topics through Velxio's virtual Wi-Fi, is planned as an extra. It is not required, not the submitted circuit, and has not been run at the time of writing \toconfirm{add Velxio evidence only if it runs}.

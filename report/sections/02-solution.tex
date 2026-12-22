@@ -1,0 +1,37 @@
+% ============================================================
+\section{Proposed Solution}\label{sec:solution}
+% ============================================================
+
+We propose a low-cost IoT weighing station at every handover point. A handover then works as follows:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item The person handing over the bundle logs in with a PIN on a 4$\times$4 keypad and keys in the expected count.
+  \item The bundle is placed on the platform. A 5\,kg load cell and an HX711 amplifier weigh it, and the controller waits for a stable reading.
+  \item The controller computes $\text{count} = \operatorname{round}\big((W - W_\text{tare}) / w_\text{booklet}\big)$ and compares it with the expected count.
+  \item It gives an immediate verdict: a green LED and ``OK''; a red LED, a long buzzer tone and ``\emph{N} MISSING''; or a yellow LED and ``check bundle'' when the reading is empty, unstable or out of range.
+  \item \Pbadge\ A proposed ESP32 sends a record of the handover (bundle ID, location, person, count, time, result) over campus Wi-Fi to a server. A dashboard shows each bundle's custody timeline and the handover at which the count dropped.
+\end{enumerate}
+
+\textbf{Baseline-weight design.} Booklets differ slightly in weight, and a small hand-counted sample gives a poor average (Section~\ref{sec:feas}). So at the first handover, where the invigilator has counted the bundle by hand, the system stores the bundle's net weight as its \emph{baseline}. Later handovers compare the new weight with that baseline. Because the same booklets are weighed each time, booklet-to-booklet variation cancels, and the average booklet weight is needed only to turn a weight difference into a number of booklets.
+
+\textbf{Extended feature: sheet estimates} \Pbadge. After a hand-counted calibration sample of 20 sheets from the same ream, the scale can \emph{estimate} the number of loose sheets in a stack and report it with a 95\,\% uncertainty, for example ``100 \pmx1'' for a 100-sheet stack. \hl{It never shows an exact ream count: a full ream reads ``EST 500 {\pmx}5'', because weight alone cannot give one.} (Section~\ref{sec:limits}.)
+
+\begin{table*}[tp]
+\centering\small
+\caption{Simulation boundary: what is simulated, proposed, or a prototype on simulated data.}\label{tab:boundary}
+\begin{tabularx}{\linewidth}{@{}L{0.3\linewidth}L{0.33\linewidth}Y@{}}
+\toprule
+\textbf{Simulated in Tinkercad} \Sbadge & \textbf{Proposed only} \Pbadge & \textbf{Prototype, simulated data}\\
+\midrule
+Force sensor (FSR) standing in for the load cell; keypad; PIN check; count and compare logic; LCD, LEDs, buzzer; Serial Monitor messages standing in for the network. &
+Load cell and HX711; ESP32; Wi-Fi; MQTT over TLS; broker and server; hash-chained log; RFID; tamper switch; sheet mode. &
+Web dashboard fed by records generated in the browser or sent by a test publisher. It is \emph{not} connected to the Tinkercad circuit.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][4.2cm]{fig:ai-before}{AI-generated concept visualization: \emph{before}. Not a photograph of a built device.}{AI-generated image: a sealed bundle of answer booklets on a plain exam-office desk, no scale. No logos, no people, no campus features.}\hfill
+\placeholder[0.485\linewidth][4.2cm]{fig:ai-after}{AI-generated concept visualization: \emph{after}. Not a photograph of a built device. Display text is illustrative.}{Same framing: the bundle on the proposed scale, green LED lit, LCD overlay ``30 OK'' (or ``EST 500 +/-5 SHEETS'' for a ream; never a bare ``500'').}
+\end{figure*}
+
+Figures~\ref{fig:ai-before} and~\ref{fig:ai-after} are AI-generated concept visualizations for illustration only. They are not evidence of a built device; the simulation evidence is in Sections~\ref{sec:tinkercad} and~\ref{sec:testing}.

@@ -1,0 +1,77 @@
+% ============================================================
+\section{Seven-Layer IoT Architecture}\label{sec:arch}
+% ============================================================
+
+No single IoT architecture is standard \cite{arch-compare,techtarget}. We use the course's seven layers, which map onto the Cisco / IoT World Forum reference model \cite{cisco-iotwf,arch-compare} as follows: Perception to \emph{physical devices and controllers}, Transport to \emph{connectivity}, Edge to \emph{edge (fog) computing}, Processing to \emph{data accumulation and abstraction}, Application to \emph{application}, and Business to \emph{collaboration and processes}; Security is not a Cisco level but a concern that cuts across all layers \cite{iot-sec-survey}, so we show it as a band across the block diagram.
+
+Table~\ref{tab:layers} runs from the physical world (top) to the people who use the results (bottom). Every part is marked \Sbadge\ (simulated in Tinkercad) or \Pbadge\ (proposed only); the dashboard prototype is marked \Dbadge. Layers 6 and 7 are not required by the brief and are kept short.
+
+\begin{table*}[tp]
+\centering
+\caption{Seven-layer architecture of the Exam Script Chain-of-Custody Scale.}\label{tab:layers}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{25mm} Y L{33mm} L{35mm} L{24mm}@{}}
+\toprule
+\textbf{Layer and purpose} & \textbf{In our project} & \textbf{Data handled} & \textbf{Decisions / actions} & \textbf{S / P}\\
+\midrule
+\textbf{1 Perception}\newline\textit{Measure bundle weight; take human inputs} &
+5\,kg bar load cell + HX711 amplifier; 4$\times$4 keypad for the expected count and PIN; tamper switch on the enclosure. &
+Raw weight signal; expected count; PIN. &
+None; senses only. &
+Load cell, HX711 \Pbadge\newline FSR stand-in \Sbadge\newline Keypad \Sbadge\newline Tamper \Pbadge\\
+\midrule
+\textbf{2 Transport}\newline\textit{Carry each record to the server} &
+Wi-Fi from the ESP32; MQTT over TLS (port 8883) to a broker; HTTPS fallback. In Tinkercad the Serial Monitor stands in for the network. &
+One JSON record per weighing: \code{scale\_id}, \code{seq}, \code{ts}, \code{bundle\_id}, \code{stage}, \code{expected}, \code{net\_g}, \code{count}, \code{result}, \code{prev\_hash}, \code{hmac}. &
+Queue and retry if the link is down (QoS\,1). &
+Wi-Fi, MQTT \Pbadge\newline Serial output \Sbadge\\
+\midrule
+\textbf{3 Edge}\newline\textit{Decide locally, no network needed} &
+Arduino Uno (simulated) / ESP32 (proposed): tare, convert to grams, $\text{count} = \operatorname{round}(\text{net}/w_\text{booklet})$, compare with the expected count. &
+Net weight, count, expected count. &
+OK (green LED, one beep); \emph{N} MISSING (red LED, long beep); check bundle (yellow LED, two beeps) on the 16$\times$2 LCD; offline buffer. &
+Logic, LCD, LEDs, buzzer \Sbadge\newline ESP32, buffer \Pbadge\\
+\midrule
+\textbf{4 Processing}\newline\textit{Store, clean, analyse} &
+Broker (Mosquitto or HiveMQ Cloud) $\rightarrow$ Node-RED $\rightarrow$ MySQL. Server checks HMAC, \code{seq} and hash chain, removes duplicates, links the handovers of each bundle. &
+Custody records; per-bundle history; alerts. &
+Flag a count drop between handovers; reject replayed or tampered records. &
+\Pbadge\ (dashboard prototype plays this role on simulated data \Dbadge)\\
+\midrule
+\textbf{5 Application}\newline\textit{What users view and control} &
+Web dashboard: bundle list, custody timeline (hall $\rightarrow$ office $\rightarrow$ faculty $\rightarrow$ office), alert panel, device health; roles for invigilator, exam office, faculty, auditor. &
+Records from layer 4. &
+Acknowledge or escalate an alert; record a hand recount; export an audit report. &
+\Pbadge\newline Prototype \Dbadge\\
+\midrule
+\color{neutral}\textbf{6 Business}\newline\textit{(not required)} &
+\color{neutral}\textit{Fewer re-exams from lost scripts; about \Rs5{,}400--5{,}850 per scale; fits existing handover steps.} &
+\color{neutral}\textit{Cost, incident counts.} &
+\color{neutral}\textit{Not required for this report.} &
+\Pbadge\\
+\midrule
+\color{neutral}\textbf{7 Security}\newline\textit{(not required; band across all layers)} &
+\color{neutral}\textit{Tamper switch; PIN (RFID later); TLS; per-device HMAC and \code{seq} against replay; hash-chained log; role-based access.} &
+\color{neutral}\textit{Keys, hashes, user IDs.} &
+\color{neutral}\textit{Reject bad or replayed records; lock out after 3 wrong PINs.} &
+PIN check \Sbadge\newline The rest \Pbadge\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Extended feature note.} For loose sheets or reams the scale reports an \emph{estimated} count with a stated uncertainty (``100 \pmx1'' sheets, or about ``EST 500 \pmx5'' for a full ream). This is proposed only, not simulated; exact counting of a full ream by weight alone is not achievable (Section~\ref{sec:limits}).
+
+\begin{figure*}[tp]
+\centering
+\placeholder[\linewidth][6.2cm]{fig:hero}{Labelled block diagram: sensor $\rightarrow$ local controller $\rightarrow$ proposed network $\rightarrow$ processing $\rightarrow$ user application, with security as a band across the whole system.}{Block diagram, left to right: PERCEPTION (load cell/HX711, keypad, tamper switch) $\rightarrow$ EDGE CONTROLLER (with LCD, LEDs, buzzer below) $\rightarrow$ TRANSPORT (Wi-Fi, MQTT/TLS) $\rightarrow$ PROCESSING (broker, Node-RED, MySQL) $\rightarrow$ APPLICATION (dashboard). L1--L5 labels, (S)/(P) on every block, labelled arrows (``weight'', ``JSON/TLS'', ``alert''). A dashed outer boundary around all blocks labelled ``security boundary: tamper, PIN/RFID, TLS, HMAC + seq, hash chain, roles''.\bwnote}
+\end{figure*}
+
+\begin{secband}
+\textbf{Security as protection across the system} \Secbadge.
+\textbf{Perception:} tamper switch, sealed screws, calibration locked behind an admin PIN, daily known-weight check.
+\textbf{Edge:} per-invigilator PIN with masked digits and a 60\,s lock-out after three wrong tries \Sbadge; secure boot and flash encryption on the ESP32 \verify{ESP32 secure-boot details}.
+\textbf{Transport:} MQTT over TLS, per-device credentials and topic ACLs, an HMAC-SHA256 on every record, and a monotonic sequence number against replay.
+\textbf{Processing:} append-only, hash-chained custody log in which each record carries the hash of the previous one, with the latest hash anchored outside the database every day.
+\textbf{Application:} role-based access, HTTPS and session time-outs. The expected count is fixed at the first handover and can be lowered only with a second approver.
+\end{secband}

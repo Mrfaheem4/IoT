@@ -1,0 +1,89 @@
+% ============================================================
+\section{Tinkercad Implementation}\label{sec:tinkercad}
+% ============================================================
+
+Tinkercad Circuits has no load cell, HX711 or ESP32, so the submitted circuit \Sbadge\ uses an Arduino Uno with a \textbf{force-sensitive resistor (FSR)} in a voltage divider as a stand-in for the load cell \cite{tinkercad-fsr}. The FSR has no calibrated grams: the sketch multiplies its reading by a fixed demonstration factor to produce an ``equivalent net weight'', then applies exactly the same counting rule that the real device would apply to HX711 grams. The keypad, LCD, LEDs, buzzer and Serial Monitor are Tinkercad parts \verify{built-in 4$\times$4 keypad and I\textsuperscript{2}C 16$\times$2 LCD in the Components panel}.
+
+Share link: \toconfirm{Tinkercad share URL}
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][4.6cm]{fig:breadboard}{Tinkercad circuit, breadboard view \Sbadge. Arduino Uno; FSR standing in for the load cell; 4$\times$4 keypad; 16$\times$2 LCD; green, red and yellow LEDs; buzzer.}{Tinkercad breadboard screenshot, cropped to the workspace, thin black frame, plain numbered black callouts for each part.}\hfill
+\placeholder[0.485\linewidth][4.6cm]{fig:schematic}{Tinkercad circuit, schematic view \Sbadge.}{Tinkercad schematic export of the same circuit, same callout numbers as the breadboard view.}
+\end{figure*}
+
+\begin{table*}[tp]
+\centering\small
+\caption{Pin assignment of the simulated circuit (Arduino Uno).}\label{tab:pins}
+\begin{tabular}{@{}lll@{\hspace{10mm}}lll@{}}
+\toprule
+Function & Pin & Note & Function & Pin & Note\\
+\midrule
+FSR divider (10\,k$\Omega$) & A2 & load-cell stand-in & Green LED & D12 & OK\\
+Keypad rows R1--R4 & D4--D7 & & Red LED & D13 & MISSING\\
+Keypad columns C1--C4 & D8--D11 & & Yellow LED & A0 & check bundle\\
+LCD I\textsuperscript{2}C SDA / SCL & A4 / A5 & fixed on Uno & Buzzer & A1 & piezo\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+LEDs use 220\,$\Omega$ series resistors. In the proposed ESP32 build the HX711 uses GPIO 16/17, the LCD GPIO 21/22, and strapping pins (0, 2, 5, 12, 15) are avoided or buffered.
+
+\subsection{Code}
+The sketch uses \code{setup()} and \code{loop()}, reads the sensor and keypad, applies conditional logic, drives the outputs and prints a meaningful Serial Monitor line for every decision, as the brief requires. Listing~\ref{lst:decide} shows the decision logic; the full sketch is in Appendix~\ref{app:code} and is submitted as an \code{.ino} file.
+
+\begin{lstlisting}[float=*tp,caption={Excerpt of the decision logic (Arduino Uno, Tinkercad).},label={lst:decide},captionpos=t]
+const float APW_G      = 40.0;   // assumed average booklet weight (g)
+const float G_PER_UNIT = 2.0;    // demo scaling: FSR reading -> equivalent grams
+const float CAPACITY_G = 5000.0; // 5 kg load-cell rating
+const int FSR_PIN = A2, LED_GREEN = 12, LED_RED = 13, LED_YELLOW = A0, BUZZER = A1;
+
+float readNetGrams() {            // median of 11 readings rejects spikes
+  int r[11];
+  for (int i = 0; i < 11; i++) { r[i] = analogRead(FSR_PIN); delay(5); }
+  sortInts(r, 11);
+  return r[5] * G_PER_UNIT;       // real device: scale.get_units(20) from the HX711
+}
+
+void decide(int expected, float net) {
+  allOff();
+  if (net < 0.5 * APW_G || net > CAPACITY_G) {              // T3: empty / out of range
+    showLCD("check bundle", net > CAPACITY_G ? "OVERLOAD" : "empty?");
+    digitalWrite(LED_YELLOW, HIGH); beep(2, 120);
+    logLine(expected, net, 0, "CHECK BUNDLE");
+    return;
+  }
+  int count = (int) round(net / APW_G);
+  if (count == expected) {                                   // T1: correct count
+    showLCD("Count " + String(count), "OK");
+    digitalWrite(LED_GREEN, HIGH); beep(1, 100);
+    logLine(expected, net, count, "OK");
+  } else if (count < expected) {                             // T2: booklets missing
+    showLCD(String(expected - count) + " MISSING", "recount by hand");
+    digitalWrite(LED_RED, HIGH); beep(1, 800);
+    logLine(expected, net, count, String(expected - count) + " MISSING");
+  } else {                                                   // extra booklets
+    showLCD(String(count - expected) + " EXTRA", "check bundle");
+    digitalWrite(LED_YELLOW, HIGH); beep(2, 120);
+    logLine(expected, net, count, String(count - expected) + " EXTRA");
+  }
+}
+\end{lstlisting}
+
+\subsection{Test-condition thresholds}
+With $w_\text{booklet} = 40$\,g and a factor of 2.0\,g per ADC unit, one booklet spans 20 ADC units. Table~\ref{tab:thresholds} gives the FSR ranges for the three required test conditions with an expected count of 30. The exact FSR force settings that produce these readings will be recorded from the built circuit \toconfirm{FSR force values in Tinkercad}.
+
+\begin{table*}[tp]
+\centering\small
+\caption{Thresholds for the three Tinkercad test conditions (expected count 30).}\label{tab:thresholds}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Test & FSR reading (median) & Target & Equivalent net weight & Count & Verdict\\
+\midrule
+T1 & 590--609 & 600 & 1{,}180--1{,}218\,g & 30 & OK\\
+T2 & 570--589 & 580 & 1{,}140--1{,}178\,g & 29 & 1 MISSING\\
+T3 & 0--9 & 0 & below 20\,g (half a booklet) & -- & CHECK BUNDLE\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The factor of 2.0 is a demonstration scaling, not a physical calibration: an FSR is non-linear and drifts, so the simulation proves the \emph{logic}, not the weighing accuracy. The ADC tops out at 1023 (about 2{,}046 equivalent grams), so the overload branch cannot be reached with this scaling and is listed as proposed for the real device.

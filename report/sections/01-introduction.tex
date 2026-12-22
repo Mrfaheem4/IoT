@@ -1,0 +1,37 @@
+% ============================================================
+\section{Introduction and Problem Statement}\label{sec:intro}
+% ============================================================
+
+\subsection{Background}
+Written examinations still depend on paper answer booklets. Between the moment a student hands in a script and the moment the mark is recorded, the booklet passes through several people and rooms. Each transfer is a \emph{handover}, and the sequence of handovers is the script's \emph{chain of custody}. Universities protect this chain with procedures: for example, the National Defence University publishes a standing operating procedure for the printing, issuance and disposal of answer scripts, with sealed envelopes sent to its Examinations Branch \cite{ndu-sop}. Such procedures rely on people counting bundles by hand and signing registers.
+
+When the chain breaks, the cost falls on students. When Allama Iqbal Open University lost answer sheets, the remedy under its rules was a re-examination \cite{dawn-aiou}. Pakistani newspapers have also reported an answer-booklet theft inquiry at a secondary education board \cite{ssc-tribune}, a scandal at the Federal Board \cite{fbise-dawn}, and the removal of Karachi University's examination controller amid an LLB results scandal in 2026 \cite{ku-tribune} \verify{whether the KU case involved script handling; cite it only as a results scandal if not}. None of these reports says that a miscount caused the loss, so they show that custody failures are costly, not that counting alone would have prevented them.
+
+\subsection{Problem statement}
+At NUST, answer scripts change hands several times after every examination: from the invigilator in the exam hall, to the school's examinations office, to the faculty member who marks them, and back to the office for record-keeping \toconfirm{exact NUST handover chain, from the Examinations branch}. At each handover the scripts are counted by hand, if they are counted at all, and no record shows how many each person received. When a script goes missing, nobody can tell at which handover it disappeared. The student may then face a re-examination or an unfair grade, and the examinations office has no evidence to investigate \toconfirm{a real NUST/MCS incident or an exam-office quote}. Counting bundles of \toconfirm{typical bundle size; 30--50 booklets assumed} booklets by hand is slow and error-prone, especially in busy examination weeks.
+
+\textbf{The problem:} \hl{NUST has no fast, objective way to verify script counts at each handover, and no record of who held a bundle when a script went missing.}
+
+\subsection{Assumed handover chain}
+NUST's examination regulations were not found in a public source, so the chain below is an \emph{assumed typical flow} and must be confirmed with the NUST Examinations branch \toconfirm{chain and room names}:
+\begin{enumerate}[label=\textbf{H\arabic*}]
+  \item Exam hall $\rightarrow$ school examinations office (invigilator hands over the sealed bundle).
+  \item Examinations office $\rightarrow$ faculty member (scripts issued for marking).
+  \item Faculty member $\rightarrow$ examinations office (marked scripts returned for record-keeping).
+\end{enumerate}
+
+\subsection{Objectives}
+\begin{enumerate}[label=O\arabic*.]
+  \item Verify the number of booklets in a bundle in under two minutes at every handover, without opening it.
+  \item Give an immediate, unambiguous local verdict (OK, \emph{N MISSING}, \emph{check bundle}) that works with no network.
+  \item Record who handed over which bundle, where, when and with what count, in a tamper-evident log (proposed).
+  \item Show the exam office the handover at which a count dropped (proposed dashboard; prototype on simulated data).
+\end{enumerate}
+
+\subsection{Related work}
+Counting pieces by weight is standard industrial practice: commercial counting scales divide a net weight by an average piece weight found from a hand-counted reference sample \cite{mt-wp,mt-ebook}. Mettler-Toledo notes that operator error and piece-weight variance dominate counting error, and recommends at least ten reference pieces \cite{mt-wp,mt-tips}. Such scales count, but they keep no custody record. In exam management, the closest work found is an RFID and ESP32 system for exam attendance and script submission tracking from UTHM, Malaysia \cite{uthm}, and blockchain-based models for tamper-evident university exam records \cite{arxiv-exam,bentham}. A limited search found no system that combines weight-based count verification with a custody record at each handover, so our modest contribution is \emph{weight-based count verification at each handover, linked to a signed custody log}.
+
+\begin{figure}[tbp]
+\centering
+\placeholder[\linewidth][3.6cm]{fig:campus}{Annotated photo of a handover point at NUST (illustrative).}{Annotated campus photo of an exam-office handover counter, taken only with written permission. Numbered callouts: where the scale sits, the power socket, the Wi-Fi access point. No gates, guards, cameras, vehicles or faces. Photograph in black and white or convert to greyscale; plain numbered black callouts.}
+\end{figure}

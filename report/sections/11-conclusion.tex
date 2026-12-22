@@ -1,0 +1,15 @@
+% ============================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+% ============================================================
+
+The Exam Script Chain-of-Custody Scale addresses a gap in how answer scripts are handled at NUST: there is no fast, objective count check at each handover and no record of who held a bundle. A 5\,kg load cell with an HX711, a keypad and a simple local verdict can check a booklet bundle in under two minutes against a stored baseline weight, for about \Rs5{,}400 per unit. The local sensing, counting and alert logic is simulated in Tinkercad with an FSR standing in for the load cell, and the three required test conditions (OK, one missing, check bundle) are defined with exact thresholds. The connected design (ESP32, MQTT over TLS, a signed and hash-chained custody log, and a dashboard) is proposed, and a dashboard prototype demonstrates the Application layer on simulated records only. The design's main weaknesses are honest ones: weight is not identity, paper weight varies with type and moisture, and loose sheets can only be estimated (``EST 500 \pmx5'').
+
+\textbf{Future work.}
+\begin{enumerate*}[label=(\arabic*),itemjoin={;\ },afterlabel=\,]
+  \item build one physical ESP32 unit and weigh 10--20 real NUST booklets to measure $\mu$ and $\sigma$
+  \item add a bundle ID (QR or RFID) and dual sign-off to close the ``dummy bundle'' gap
+  \item run a lab pilot with the Examinations branch under NUST IT's network policy
+  \item add the two-range design (a fine cell for sheet samples, a 5\,kg cell for bundles) for better sheet estimates.
+\end{enumerate*}
+
+\textbf{What we would do differently.} Confirm the real NUST handover chain and booklet weight before designing thresholds; build the physical sensor earlier, since the simulation cannot show noise or drift; and keep the dashboard scope smaller until the required deliverables were finished.

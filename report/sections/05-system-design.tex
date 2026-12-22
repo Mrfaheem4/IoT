@@ -1,0 +1,23 @@
+% ============================================================
+\section{System Design}\label{sec:design}
+% ============================================================
+
+\textbf{Device logic.} The device runs one loop (Figure~\ref{fig:flow}): warm up and tare; authenticate the user; read the expected count (1--99); wait until the weight is stable; compute the net weight; and decide. If the net weight is negative, above the 5\,kg capacity, or below half a booklet, the verdict is \emph{check bundle}. Otherwise the rounded count is compared with the expected count to give OK, \emph{N} MISSING or \emph{N} EXTRA. The verdict is shown first and the record is queued afterwards, so the local result never waits for the network.
+
+\textbf{States.} The same logic as a state machine (Figure~\ref{fig:state}) has the states IDLE, AUTH, ENTER\_COUNT, WEIGH, VERDICT (OK / MISSING / CHECK), SEND, LOCKED and TAMPER. Three wrong PINs lead to LOCKED for 60\,s; opening the enclosure leads to TAMPER from any state (proposed).
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][6.0cm]{fig:flow}{Flowchart of the edge logic (matches tests T1--T3).}{Flowchart, thin-line style: start $\rightarrow$ tare $\rightarrow$ PIN $\rightarrow$ expected count $\rightarrow$ place bundle $\rightarrow$ stable? $\rightarrow$ net $<0.5\,w$ or overload? $\rightarrow$ check bundle / else count $=$ expected? OK : less? N MISSING : N EXTRA $\rightarrow$ log + publish $\rightarrow$ end.\bwnote}\hfill
+\placeholder[0.485\linewidth][6.0cm]{fig:state}{State machine of the scale.}{State machine: IDLE, AUTH, ENTER\_COUNT, WEIGH, VERDICT\_OK, VERDICT\_MISSING, VERDICT\_CHECK, SEND, LOCKED, TAMPER (double border). Transitions labelled event [guard]: PIN ok, count entered, stable, timeout, wrong PIN $\times$3, tamper switch.\bwnote}
+\end{figure*}
+
+\textbf{Interaction and data flow.} Figure~\ref{fig:seq} follows one handover end to end: the invigilator enters a PIN and the expected count, the scale reads the HX711, shows the verdict, and (proposed) the ESP32 publishes the record with QoS\,1. The server verifies the HMAC, the sequence number and the hash chain before storing the record and updating the dashboard; if Wi-Fi is down, the record waits in a flash buffer and is sent in order later. Figure~\ref{fig:dfd} shows the data-flow view: at level 0, the custody system exchanges data with the invigilator, exam office, faculty and auditor; at level 1 it splits into \emph{1.0 weigh and verify}, \emph{2.0 publish}, \emph{3.0 validate}, \emph{4.0 log} and \emph{5.0 alert}, with the data stores D1 handover log, D2 bundle register and D3 users and keys.
+
+\begin{figure*}[tp]
+\placeholder[\linewidth][4.6cm]{fig:seq}{Sequence diagram of one handover, including the offline-buffer branch.}{Sequence diagram: Invigilator $\rightarrow$ Scale (PIN, expected) $\rightarrow$ Load cell/HX711 (read) $\rightarrow$ Scale (verdict) $\rightarrow$ LCD/LED/buzzer; ESP32 $\rightarrow$ Broker (publish, QoS 1) $\rightarrow$ Server (verify HMAC, seq, hash chain) $\rightarrow$ DB $\rightarrow$ Dashboard (alert). Boxed alt-branch: Wi-Fi down $\rightarrow$ buffer, send on reconnect. Network messages marked (P).\bwnote}
+\end{figure*}
+
+\begin{figure*}[tp]
+\placeholder[0.485\linewidth][4.4cm]{fig:dfd}{Data-flow diagram, level 0.}{DFD level 0: one hub process ``Custody system''; external entities Invigilator, Exam office, Faculty, Auditor; labelled flows (PIN + count, verdict, alerts, audit export).\bwnote}\hfill
+\placeholder[0.485\linewidth][4.4cm]{fig:dfd1}{Data-flow diagram, level 1.}{DFD level 1: processes 1.0 weigh and verify, 2.0 publish, 3.0 validate, 4.0 log, 5.0 alert; stores D1 handover log, D2 bundle register, D3 users and keys.\bwnote}
+\end{figure*}

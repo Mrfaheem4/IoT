@@ -1,0 +1,69 @@
+% ============================================================
+\section{Testing}\label{sec:testing}
+% ============================================================
+
+\subsection{Core test cases (Tinkercad \Sbadge)}
+Table~\ref{tab:tests} defines the three required test conditions. The assumed booklet weight is 40\,g and the expected count is 30. The ``Observed'' column is completed from the screenshots in Figures~\ref{fig:t1}--\ref{fig:t3}.
+
+\begin{table*}[tp]
+\centering\footnotesize
+\caption{Core test cases T1--T3 (simulated in Tinkercad).}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}l L{24mm} L{26mm} L{19mm} L{25mm} Y L{17mm}@{}}
+\toprule
+ID & Scenario & Input & LCD & LEDs / buzzer & Expected Serial Monitor & Observed\\
+\midrule
+\textbf{T1} & Correct count & Expected 30; FSR $\approx$600 ($\equiv$1{,}200\,g) & \code{Count 30 / OK} & Green; one short beep & \code{[RESULT] expected=30 net=1200.0g count=30 -> OK} & \toconfirm{pass?}\\
+\textbf{T2} & One booklet missing & Expected 30; FSR $\approx$580 ($\equiv$1{,}160\,g) & \code{1 MISSING} & Red; one long beep & \code{[RESULT] expected=30 net=1160.0g count=29 -> 1 MISSING} & \toconfirm{pass?}\\
+\textbf{T3} & Empty tray / out of range & Expected 30; FSR 0 ($\equiv$0\,g) & \code{check bundle} & Yellow; two short beeps & \code{[RESULT] expected=30 net=0.0g count=0 -> CHECK BUNDLE} & \toconfirm{pass?}\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[tp]
+\placeholder[0.32\linewidth][4.0cm]{fig:t1}{Test T1: correct count $\rightarrow$ OK.}{Tinkercad screenshot: circuit with LCD ``Count 30 OK'', green LED lit, Serial Monitor line for T1 visible.}\hfill
+\placeholder[0.32\linewidth][4.0cm]{fig:t2}{Test T2: one missing $\rightarrow$ 1 MISSING.}{Tinkercad screenshot: LCD ``1 MISSING'', red LED lit, Serial Monitor line for T2 visible.}\hfill
+\placeholder[0.32\linewidth][4.0cm]{fig:t3}{Test T3: empty tray $\rightarrow$ check bundle.}{Tinkercad screenshot: LCD ``check bundle'', yellow LED lit, Serial Monitor line for T3 visible.}
+\end{figure*}
+
+\subsection{Selected edge cases}
+Table~\ref{tab:edge} lists edge cases beyond the three required tests. Those marked \Sbadge\ use only the local logic and can be shown in the Tinkercad sketch; those marked \Pbadge\ need the real sensor or the network and are expected behaviour of the proposed design only.
+
+\begin{table*}[tp]
+\centering\footnotesize
+\caption{Selected edge cases (expected behaviour).}\label{tab:edge}
+\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}
+\toprule
+ID & Case & Expected result & Scope\\
+\midrule
+E1 & Expected 30, equivalent net 1{,}240\,g (31 booklets) & \code{1 EXTRA}, yellow LED, two beeps (possible bundle mix-up) & \Sbadge\\
+E4 & Net 15\,g (less than half a booklet) & \code{check bundle} & \Sbadge\\
+E5 & Net 1{,}190\,g (within 10\,g of 30 booklets) & OK; the count rounds to 30 (shows the rounding rule) & \Sbadge\\
+E6 & Expected count 0 or above 99 & \code{Bad count}, ask again & \Sbadge\\
+E7 & Wrong PIN three times & 60\,s lock-out; Serial \code{AUTH\_FAIL} & \Sbadge\\
+E2 & Net above the 5\,kg capacity & \code{check bundle} + \code{OVERLOAD} (unreachable with the FSR scaling) & \Pbadge\\
+E3 & Unstable reading (hand pressing on the pile) & \code{Hold still...}, no verdict until stable & \Pbadge\\
+E8 / E9 & Wi-Fi down, then back & Local verdict still works; record buffered, then published in order & \Pbadge\\
+E10 & Tamper switch opened & Alert, flashing red LED, log \code{TAMPER} & \Pbadge\\
+E12 & Replay of an old MQTT record & Server drops it: \code{REJECT seq<=last} & \Pbadge\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Sheet-count scenarios (proposed / Velxio \Pbadge)}
+The sheet scenarios are \emph{not} part of the Tinkercad tests: the FSR is non-linear and would be misleading evidence for a sheet-level result. They are expected results of the proposed sheet mode, computed from the error model in Section~\ref{sec:limits} with a sheet weight of 4.99\,g (80\,gsm A4), an \emph{assumed} within-ream variation of 1.5\,\% and an \emph{assumed} scale noise of 0.3\,g. They are candidates for the optional ESP32 simulation in Velxio, which has an HX711 part; that simulation has not been run yet \toconfirm{update if the Velxio run is completed}.
+
+\begin{table*}[tp]
+\centering\footnotesize
+\caption{Sheet-count scenarios S1--S4 (proposed; calibrated with a 20-sheet same-ream sample).}\label{tab:sheets}
+\begin{tabularx}{\linewidth}{@{}l L{30mm} L{30mm} L{26mm} Y@{}}
+\toprule
+ID & Scenario & Input & Expected LCD & Expected Serial Monitor\\
+\midrule
+S1 & Calibration sample & Key \code{A}; 20 sheets; net 99.8\,g & \code{Sample 20 OK} / \code{APW 4.99 g} & \code{[CAL] n=20 net=99.8g apw=4.990g}\\
+S2 & 100-sheet stack & Net 499.0\,g & \code{100 +/-1 sheets} & \code{[SHEET] est=100.0 u95=0.9 -> 100 +/-1}\\
+S3 & Full ream (honest uncertainty) & Net 2{,}495.0\,g & \code{EST 500 +/-5} & \code{[SHEET] est=500.0 u95=4.4 -> EST 500 +/-5 (estimate)}\\
+S4a & Ream, 10 sheets missing & Net 2{,}445.1\,g; expected 500 & \code{-10 SHEETS}, red LED & \code{diff=-10 > u95 -> MISSING ~10}\\
+S4b & Ream, 2 sheets missing & Net 2{,}485.0\,g; expected 500 & \code{within tol.} & \code{diff=-2 <= u95 -> CANNOT CONFIRM}\\
+\bottomrule
+\end{tabularx}
+\end{table*}

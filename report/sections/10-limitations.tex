@@ -1,0 +1,22 @@
+% ============================================================
+\section{Limitations}\label{sec:limits}
+% ============================================================
+
+\begin{enumerate}[label=\textbf{L\arabic*.},leftmargin=2.1em,itemsep=2pt]
+  \item \textbf{Weight is not identity.} A swapped bundle, or one stuffed with other paper of the right weight, passes. A bundle ID (QR label or RFID tag), a tamper-evident seal and dual sign-off reduce this but cannot remove it.
+  \item \textbf{Booklet weight variation.} Mixed booklet types, supplementary sheets, staples and stickers change the weight. The tolerance must be wide enough to avoid false alarms, which reduces sensitivity; very large bundles (above about 100 booklets) may not reliably show one thin missing booklet.
+  \item \textbf{Moisture and temperature.} Paper takes up water: a one-point rise in moisture content adds about 1\,\% to its weight \cite{xerox,valmet}, and the load cell drifts with temperature. Re-taring, the baseline design and a drift check reduce this.
+  \item \textbf{The simulation is a surrogate.} Tinkercad has no load cell, HX711 or ESP32. The FSR proves the logic, not the weighing accuracy, and the network, server and dashboard link are not simulated.
+  \item \textbf{Connectivity and policy.} The network needs NUST IT approval (eduroam device accounts or a dedicated SSID), and storing staff IDs with exam bundles needs a data policy. Offline mode only buffers records.
+  \item \textbf{Human factors.} A wrong expected count, a shared PIN or a skipped weighing defeats the system. Procedures and audits are still needed.
+  \item \textbf{Calibration and maintenance.} Each scale needs calibration weights and periodic re-calibration, which adds running cost.
+  \item \textbf{A full ream can only be estimated, never counted exactly.} For a stack of $N$ sheets of weight $w$, calibrated with a same-ream sample of $n$ sheets, with within-ream variation $c$ and scale noise $s$, the relative standard deviation of the estimate is
+  \[
+    \sigma_\text{rel} = \sqrt{c^2\Big(\tfrac{1}{n} - \tfrac{1}{N}\Big) + \Big(\tfrac{s}{n w}\Big)^2 + \Big(\tfrac{s}{N w}\Big)^2 } .
+  \]
+  With the \emph{assumed} values $c = 1.5\,\%$ and $s = 0.3$\,g, $w = 4.99$\,g, $n = 20$ and $N = 500$:
+  \[
+    \begin{aligned}\sigma_\text{rel} &= \sqrt{1.08\times10^{-5} + 9.0\times10^{-6} + 1.4\times10^{-8}}\\ &\approx 0.45\,\% ,\end{aligned}
+  \]
+  so $\sigma_N \approx 2.2$ sheets and $U_{95} = 1.96\,\sigma_N \approx 4.4$, displayed as \textbf{EST 500 \pmx5}. The same model gives about \pmx0.9 (``100 \pmx1'') for a 100-sheet stack. Without a same-ream sample, the grammage tolerance of copy paper (80\,\pmx3\,g/m\textsuperscript{2}, \pmx3.75\,\% \cite{lomax}; up to \pmx4\,\% in one national standard \cite{bis}) alone gives about \pmx19--20 sheets in 500. A single missing sheet in a ream cannot be detected; about ten can. Ream sizes of 480, 500 and 516 sheets also exist \cite{wiki-ream}. The values of $c$ and $s$ have no source and must be measured on the real device.
+\end{enumerate}

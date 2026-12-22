@@ -1,0 +1,70 @@
+% ============================================================
+\section{Components and Estimated Cost}\label{sec:cost}
+% ============================================================
+
+\subsection{Component choices}
+\begin{itemize}
+  \item \textbf{5\,kg bar load cell} (TAL220B / YZC-133 class) \cite{sparkfun-tal220}. With an \emph{assumed} booklet weight of 40\,g (no NUST booklet specification was found \toconfirm{weigh 10--20 real NUST booklets}), a bundle of 30--50 booklets weighs about 1.2--3.0\,kg; with a tray of up to 0.8\,kg the worst case is about 3.8\,kg, or 76\,\% of rated load. A 1\,kg cell is too small; a 10\,kg cell halves the resolution.
+  \item \textbf{HX711} 24-bit bridge ADC, channel A at gain 128 and 10 samples/s for the lowest noise; settling takes about 400\,ms \cite{adafruit-hx711,tillaart,hx711ds}. Even allowing for noise, a usable resolution of about 0.1--0.5\,g (an estimate) is far finer than the 40\,g step between booklets.
+  \item \textbf{ESP32 DevKit (WROOM-32)} \Pbadge\ for the proposed device: Wi-Fi, 520\,KB SRAM and enough memory for TLS \cite{esp32ds}. The \textbf{Arduino Uno} \Sbadge\ is used in Tinkercad, which has no ESP32; its 2\,KB of RAM cannot run TLS.
+  \item \textbf{4$\times$4 keypad}, \textbf{16$\times$2 LCD with I\textsuperscript{2}C backpack}, three LEDs and an active buzzer for the local interface; an optional RC522 RFID reader for invigilator badges (taught in Week~7).
+\end{itemize}
+
+\subsection{Bill of materials (one ESP32 unit)}
+Prices are from Pakistani retailers found in December 2026 \cite{digilog} and may have changed; ``est.'' marks our estimate where no price was found \verify{re-check all prices before submission}.
+
+\begin{table*}[tp]
+\centering\small
+\caption{Bill of materials for one proposed unit, in Pakistani rupees.}\label{tab:bom}
+\begin{tabularx}{\linewidth}{@{}r L{48mm} c r r Y@{}}
+\toprule
+\# & Part & Qty & Unit (\Rs) & Subtotal (\Rs) & Source / status\\
+\midrule
+1 & 5\,kg bar load cell & 1 & 500 & 500 & \Rs350--750 across sellers; midpoint\\
+2 & HX711 module & 1 & 150 & 150 & \Rs110--180 across sellers\\
+3 & ESP32 DevKit (WROOM-32) & 1 & 1{,}250 & 1{,}250 & \Rs900--1{,}440\\
+4 & 4$\times$4 membrane keypad & 1 & 150 & 150 & Retail listing\\
+5 & 16$\times$2 LCD + I\textsuperscript{2}C backpack & 1 & 500 & 500 & LCD \Rs260--350; backpack est.\\
+6 & LEDs $\times$3, resistors, buzzer, transistor & 1 set & 150 & 150 & est.\\
+7 & Perfboard, headers, wires, tamper switch & 1 set & 400 & 400 & est.\\
+8 & Platform plates, spacers, bolts, enclosure & 1 & 1{,}500 & 1{,}500 & est. (local workshop)\\
+9 & 5\,V 2\,A adapter or power bank & 1 & 800 & 800 & est.\\
+\midrule
+ & \textbf{Per-unit total (core)} & & & \textbf{5{,}400} & \\
+10 & RFID RC522 + 2 tags (optional) & 1 & 450 & 450 & est.\\
+ & \textbf{Per-unit total with RFID} & & & \textbf{5{,}850} & \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Tinkercad build: \Rs0.} The submitted simulation uses Tinkercad Circuits, which is free; no hardware is bought. A physical Arduino Uno version (Uno at \Rs1{,}795 instead of the ESP32) would cost about \Rs5{,}950 and has no Wi-Fi, so the Uno is not a cheaper path to the real device.
+
+\subsection{NUST rollout estimate}
+NUST's number of exam halls, schools and examination offices was not found, so Table~\ref{tab:rollout} uses \emph{stated assumptions} for illustration only \toconfirm{number of exam halls and exam-office counters}.
+
+\begin{table*}[tp]
+\centering\small
+\caption{Illustrative NUST rollout cost (assumptions stated in each row).}\label{tab:rollout}
+\begin{tabularx}{\linewidth}{@{}L{42mm} Y r@{}}
+\toprule
+Item & Assumption & \Rs\\
+\midrule
+Scales & 30 units, about one per exam hall or exam-office counter, at \Rs5{,}850 & 175{,}500\\
+Spares & 10\,\% (3 units) & 17{,}550\\
+Calibration weights & 1\,kg + 2\,kg class-M set (est.) & 8{,}000\\
+Server & Existing NUST virtual machine (a small VPS would be about \Rs4{,}000/month, est.) & 0\\
+RFID badges & 200 invigilators at \Rs50 (est.) & 10{,}000\\
+Installation and training & Student and staff effort, not priced & 0\\
+\midrule
+\textbf{Rollout total} & & \textbf{$\approx$\,211{,}000}\\
+Per exam hall & 211{,}000 / 30 & $\approx$\,7{,}000\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+A break-even figure cannot be computed without data on lost-script incidents. Qualitatively, one lost bundle can force a re-examination for a whole class \cite{dawn-aiou}, which costs far more in staff time, rooms and student stress than a scale per hall.
+
+\begin{figure}[tbp]
+\centering
+\placeholder[\linewidth][3.3cm]{fig:costchart}{Per-unit cost breakdown by part (from Table~\ref{tab:bom}).}{Cost chart as a black-and-white textbook figure: horizontal bars (black or grey hatching) for the nine BOM lines (\Rs5,400 total), direct labels in serif, no gridlines, no colour.}
+\end{figure}

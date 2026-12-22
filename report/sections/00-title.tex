@@ -1,0 +1,33 @@
+% ---------------- Journal-style title block (spans both columns) ----------------
+\twocolumn[{%
+\begin{center}
+\vspace*{4mm}
+{\sffamily\bfseries\fontsize{19}{24}\selectfont Exam Script Chain-of-Custody Scale:\\ A Feasibility Report\par}
+\vspace{7mm}
+{\sffamily\bfseries\small \toconfirm{MEMBER 1 NAME},\textsuperscript{1}\ \toconfirm{MEMBER 2 NAME},\textsuperscript{1}\ AND \toconfirm{MEMBER 3 NAME}\textsuperscript{1}\par}
+\vspace{1mm}
+{\footnotesize (\toconfirm{CMS IDs of all three members})\par}
+\vspace{3mm}
+{\small\itshape \textsuperscript{1}School/college \toconfirm{school}, National University of Sciences and Technology (NUST), Pakistan\par}
+\vspace{1mm}
+{\small CS235 Internet of Things \textbullet\ Group \toconfirm{group no.} \textbullet\ Instructor: \toconfirm{instructor name}\par}
+{\small Submitted \toconfirm{date of submission} (deadline 01 January 2027)\par}
+\vspace{6mm}
+\begin{minipage}{0.74\textwidth}
+\small\setlength{\parindent}{1em}
+After every examination at NUST, bundles of answer booklets pass through several hands, and at each handover they are counted by hand, if at all, with no record of who received how many. When a script goes missing, nobody can tell where it disappeared. This report proposes the \emph{Exam Script Chain-of-Custody Scale}: a low-cost weighing station placed at each handover point. An invigilator logs in with a PIN and keys in the expected count; a 5\,kg load cell with an HX711 amplifier weighs the bundle; the controller computes the count from the net weight and shows an immediate verdict (OK, \emph{N MISSING} or \emph{check bundle}) on an LCD, LEDs and a buzzer. In the proposed connected version, an ESP32 sends a signed record of each handover over campus Wi-Fi using MQTT over TLS to a server, which keeps a hash-chained custody log and feeds a dashboard that shows where in the chain a count dropped. The local sensing, counting and alert logic is simulated in Tinkercad Circuits, with a force-sensitive resistor standing in for the load cell; the network, server and dashboard are proposed, and a dashboard prototype runs on simulated records only. The estimated cost is about \Rs5{,}400 per unit (\Rs5{,}850 with RFID), and about \Rs211{,}000 for an illustrative 30-unit NUST rollout. For booklet bundles the design gives an exact count check against a stored baseline weight; for loose sheets it gives only an estimate with a stated uncertainty (``EST 500 \pmx5''). Limitations include that weight is not identity, booklet weight variation, moisture, and the need for NUST IT approval for the network.
+\end{minipage}
+\end{center}
+\vspace{7mm}
+}]
+\thispagestyle{plain}
+
+\noindent\textbf{Keywords:} Internet of Things, load cell, chain of custody, examination scripts, MQTT, Tinkercad
+
+\medskip
+\noindent\textbf{How to read this report.}
+\Sbadge\ \emph{simulated}: built and run in Tinkercad Circuits (Arduino Uno; a force sensor stands in for the load cell).
+\Pbadge\ \emph{proposed}: designed only, not built or simulated.
+\Dbadge: a web dashboard driven by simulated records, not connected to the Tinkercad circuit.
+\Secbadge: protection that runs across every layer.
+{\color{flagconfirm}\bfseries Magenta} and {\color{flagverify}\bfseries red} flags mark facts still to be confirmed or verified; they are removed before submission.
