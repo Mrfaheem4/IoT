@@ -71,7 +71,7 @@ async function openApp(profile) {
   });
   const win = await app.firstWindow();
   // Two versions of the app are supported: the first one, and the redesign with an Integrity page.
-  await win.getByText(/LIVE ·|^Connected$/).first().waitFor({ timeout: 15000 }).catch(async (e) => { await win.screenshot({ path: path.join(OUT, 'app-no-broker.png') }); throw new Error('app at ' + win.url() + ' is not connected: ' + (await win.locator('body').innerText()).slice(0, 200)); });
+  await win.getByText(/LIVE ·|^Connected$/).first().waitFor({ timeout: 15000 }).catch(async (e) => { await win.screenshot({ path: path.join(OUT, 'app-no-broker.png') }); const said = (await win.locator('body').innerText()).slice(0, 200); await app.close(); srv.close(); throw new Error('the app is not connected: ' + (said || 'blank window')); });
   const redesign = await win.getByRole('button', { name: 'Integrity', exact: true }).count() > 0;
   const view = (name) => win.getByRole('button', { name, exact: true }).click();
   const ui = redesign ? {

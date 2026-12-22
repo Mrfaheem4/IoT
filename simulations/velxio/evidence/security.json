@@ -1,0 +1,145 @@
+{
+  "simulated": true,
+  "group": "security",
+  "when": "2026-12-22T11:59:00.665Z",
+  "seconds": 62,
+  "slowest_key_ms": 235,
+  "failed": 0,
+  "results": [
+    {
+      "name": "desktop app is connected to the broker",
+      "ok": true,
+      "detail": "redesigned app"
+    },
+    {
+      "name": "simulated ESP32 booted and reached the broker",
+      "ok": true,
+      "detail": "47 s from start"
+    },
+    {
+      "name": "a genuine record first",
+      "ok": true,
+      "detail": "1200 g, count 30, OK, seq 979407280"
+    },
+    {
+      "name": "a replayed record is rejected",
+      "ok": true,
+      "detail": "replay: seq 979407280 <= last seq 979407280"
+    },
+    {
+      "name": "an edited record with the old HMAC is rejected",
+      "ok": true
+    },
+    {
+      "name": "a record with a made-up HMAC is rejected",
+      "ok": true
+    },
+    {
+      "name": "none of them entered the bundle",
+      "ok": true,
+      "detail": "1 record stored"
+    },
+    {
+      "name": "the scale still works afterwards",
+      "ok": true,
+      "detail": "1200 g, count 30, OK, seq 979407370"
+    }
+  ],
+  "wire": [
+    {
+      "bundle_id": "VX-12DE-2",
+      "count": 30,
+      "expected": 30,
+      "missing": 0,
+      "mode": "booklet",
+      "net_g": 1200,
+      "paper_type": "answer-booklet",
+      "result": "OK",
+      "scale_id": "VELXIO-ESP32",
+      "seq": 979407280,
+      "stage": "hall",
+      "ts": "2026-12-22T11:58:48Z",
+      "u95": null,
+      "unit_g": 40,
+      "v": 1,
+      "hash": null,
+      "hmac": "652d75773b27979bdfe5ced73930ce15b6b8de3123f3c887f634d7eabf622ad3"
+    },
+    {
+      "bundle_id": "VX-12DE-2",
+      "count": 30,
+      "expected": 30,
+      "missing": 0,
+      "mode": "booklet",
+      "net_g": 1200,
+      "paper_type": "answer-booklet",
+      "result": "OK",
+      "scale_id": "VELXIO-ESP32",
+      "seq": 979407280,
+      "stage": "hall",
+      "ts": "2026-12-22T11:58:48Z",
+      "u95": null,
+      "unit_g": 40,
+      "v": 1,
+      "hash": null,
+      "hmac": "652d75773b27979bdfe5ced73930ce15b6b8de3123f3c887f634d7eabf622ad3"
+    },
+    {
+      "bundle_id": "VX-12DE-2",
+      "count": 29,
+      "expected": 30,
+      "missing": 0,
+      "mode": "booklet",
+      "net_g": 1160,
+      "paper_type": "answer-booklet",
+      "result": "OK",
+      "scale_id": "VELXIO-ESP32",
+      "seq": 979407285,
+      "stage": "hall",
+      "ts": "2026-12-22T11:58:48Z",
+      "u95": null,
+      "unit_g": 40,
+      "v": 1,
+      "hash": null,
+      "hmac": "652d75773b27979bdfe5ced73930ce15b6b8de3123f3c887f634d7eabf622ad3"
+    },
+    {
+      "bundle_id": "VX-12DE-2",
+      "count": 30,
+      "expected": 30,
+      "missing": 0,
+      "mode": "booklet",
+      "net_g": 1200,
+      "paper_type": "answer-booklet",
+      "result": "OK",
+      "scale_id": "VELXIO-ESP32",
+      "seq": 979407286,
+      "stage": "hall",
+      "ts": "2026-12-22T11:58:48Z",
+      "u95": null,
+      "unit_g": 40,
+      "v": 1,
+      "hash": null,
+      "hmac": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "bundle_id": "VX-12DE-2",
+      "count": 30,
+      "expected": 30,
+      "missing": 0,
+      "mode": "booklet",
+      "net_g": 1200,
+      "paper_type": "answer-booklet",
+      "result": "OK",
+      "scale_id": "VELXIO-ESP32",
+      "seq": 979407370,
+      "stage": "office_in",
+      "ts": "2026-12-22T11:58:57Z",
+      "u95": null,
+      "unit_g": 40,
+      "v": 1,
+      "hash": null,
+      "hmac": "b32c2ae7c518d26ba0779bac723925de50c5292137c720fa70a581275c463b0b"
+    }
+  ]
+}

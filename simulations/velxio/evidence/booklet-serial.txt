@@ -1,0 +1,53 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1396
+load:0x40078000,len:13700
+load:0x40080400,len:3008
+entry 0x40080574
+Exam Script Scale (Velxio ESP32 build)
+[SCALE] raw at boot 0 counts (0.0 g at 420 counts/g)
+[NET] topic ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+W (5394) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+.......
+[NET] WiFi connected, IP 192.168.4.15
+[NET] clock 2026-12-22T11:57:08Z
+[NET] MQTT connected as ecs-velxio-ec4283d5
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=1200.0g count=30 -> Count 30 OK
+[NET] published seq=979406330 ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-83D5-2","count":30,"expected":30,"missing":0,"mode":"booklet","net_g":1200,"paper_type":"answer-booklet","result":"OK","scale_id":"VELXIO-ESP32","seq":979406330,"stage":"hall","ts":"2026-12-22T11:57:13Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"721d5eada091105c93815b6837f2107d9cd04526e8737349ff6eb8b8bebb68b7"}
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=1160.0g count=29 -> 1 MISSING
+[NET] published seq=979406420 ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-83D5-3","count":29,"expected":30,"missing":1,"mode":"booklet","net_g":1160,"paper_type":"answer-booklet","result":"MISSING","scale_id":"VELXIO-ESP32","seq":979406420,"stage":"hall","ts":"2026-12-22T11:57:22Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"12f77a240021f695ac9a1b1c6058752351f4ed7c41884fa564870c503e67dd4f"}
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=1240.0g count=31 -> 1 EXTRA
+[NET] published seq=979406500 ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-83D5-4","count":31,"expected":30,"missing":0,"mode":"booklet","net_g":1240,"paper_type":"answer-booklet","result":"EXTRA","scale_id":"VELXIO-ESP32","seq":979406500,"stage":"hall","ts":"2026-12-22T11:57:30Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"44bdd7eb664d8fe3e33206109ee29738cd0461a903df4b2fd070057b45d749e5"}
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=0.0g count=0 -> check bundle
+[NET] published seq=979406580 ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-83D5-5","count":0,"expected":30,"missing":0,"mode":"booklet","net_g":0,"paper_type":"answer-booklet","result":"CHECK","scale_id":"VELXIO-ESP32","seq":979406580,"stage":"hall","ts":"2026-12-22T11:57:38Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"30bf7820aa0c7cc6d4e5e7d20bb1e337fc0572e58752646df218a94f1705ed2b"}
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=5200.0g count=-1 -> check bundle
+[NET] published seq=979406660 ecs-demo-b9ccd94989/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-83D5-6","count":null,"expected":30,"missing":0,"mode":"booklet","net_g":5200,"paper_type":"answer-booklet","result":"CHECK","scale_id":"VELXIO-ESP32","seq":979406660,"stage":"hall","ts":"2026-12-22T11:57:46Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"71cb6690119f9e6c2153287e443e8f393dd4b06153b3d2d1e0a9d1f3b8911939"}
