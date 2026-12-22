@@ -8,6 +8,9 @@
 //
 // Keypad:  0-9 expected count   # weigh and send   * tare   C clear entry
 //          A next stage          B new bundle       D show status
+//          1-6 then D selects the paper type (starts a new bundle):
+//          1 answer booklet  2 answer sheet  3 question paper
+//          4 MCQ sheet       5 graph paper   6 supplementary sheet
 // Wiring:  HX711 DT 16, SCK 17 | LCD SDA 21, SCL 22 (0x27)
 //          keypad rows 13 14 27 26, cols 25 33 32 4 | LEDs green 18, red 19,
 //          yellow 23 | buzzer 2
@@ -32,15 +35,30 @@ const char* MQTT_BROKER = "broker.hivemq.com";
 const int   MQTT_PORT   = 1883;
 const char* DEMO_KEY    = "demo-only-not-secure-ecs-2026";
 
-// Counting rule (same numbers as the dashboard and the tests)
-const float APW_G        = 40.0f;    // grams per booklet
+// Counting rule (same numbers as the dashboard and the tests, see
+// firmware/shared/counting_rule.md). Bound papers are counted. Loose sheets are
+// only ever estimated, with a 95 % uncertainty.
+struct Paper { const char* slug; const char* name; float unitG; bool loose; };
+const Paper PAPERS[6] = {            // unit weights are nominal, in 0.1 g steps
+  {"answer-booklet",      "Booklet",    40.0f, false},
+  {"answer-sheet",        "Ans sheet",   5.0f, true},
+  {"question-paper",      "Quest paper", 10.0f, false},
+  {"mcq-sheet",           "MCQ sheet",   6.2f, true},
+  {"graph-paper",         "Graph paper", 5.0f, true},
+  {"supplementary-sheet", "Suppl sheet", 5.0f, true}
+};
+int paper = 0;
+const float SHEET_CV      = 0.015f;  // sheet-to-sheet variation (assumed)
+const float SCALE_NOISE_G = 0.3f;    // scale noise after averaging (estimated)
+const int   SAMPLE_N      = 10;      // hand-counted sample behind the unit weight (assumed)
 const float CAPACITY_G   = 5000.0f;
-const int   MAX_EXPECTED = 99;
+const int   MAX_BOOKLETS = 99;
+const int   MAX_SHEETS   = 999;      // three digits on the keypad
 const float STABLE_SPAN_G = 2.0f;    // readings within 2 g count as stable
 
-// Velxio's HX711 part gives about 1000 counts per gram. A real cell needs the
-// calibration wizard instead (see the build manual).
-float countsPerGram = 1000.0f;
+// The simulated load cell (hx711_load_cell.chip.c) gives 420 counts per gram. A real cell
+// needs the calibration wizard instead (see the build manual).
+float countsPerGram = 420.0f;
 long  offsetCounts  = 0;
 
 const int PIN_DT = 16, PIN_SCK = 17;
@@ -130,6 +148,15 @@ String newBundleId() {
   return String(buf);
 }
 
+int maxExpected() { return PAPERS[paper].loose ? MAX_SHEETS : MAX_BOOKLETS; }
+
+// Half-width of the 95 % interval of a sheet estimate (sheetU95 in rules.js).
+float sheetU95(float n, float w) {
+  float a = SHEET_CV * SHEET_CV * max(0.0f, 1.0f / SAMPLE_N - 1.0f / n);
+  float b = SCALE_NOISE_G / (SAMPLE_N * w), c = SCALE_NOISE_G / (n * w);
+  return 1.96f * n * sqrtf(a + b * b + c * c);
+}
+
 // JSON number exactly as JavaScript's JSON.stringify prints a value rounded to 0.1.
 String jsNumber1(float x) {
   long t = lroundf(x * 10.0f);
@@ -202,25 +229,38 @@ void connectMQTT() {
 // ---------- weighing ----------
 void weighAndSend() {
   if (entry.length()) { expected = entry.toInt(); entry = ""; }
-  if (expected < 1 || expected > MAX_EXPECTED) {
-    show("Bad count", "Enter 1-" + String(MAX_EXPECTED)); leds(false, false, false); delay(1500); showIdle(); return;
+  if (expected < 1 || expected > maxExpected()) {
+    show("Bad count", "Enter 1-" + String(maxExpected())); leds(false, false, false); delay(1500); showIdle(); return;
   }
   show("Weighing...", "remove hands");
   float net;
   if (!readStable(net)) { show("Hold still...", ""); Serial.println("[SCALE] unstable, no verdict"); delay(1200); showIdle(); return; }
 
+  const Paper &p = PAPERS[paper];
   String result, l1, l2; int missing = 0; long count = -1;     // count -1 = null
+  float u95 = -1;                                              // -1 = null
   if (net < 0)                 { result = "CHECK"; l1 = "check bundle"; l2 = "re-tare"; }
   else if (net > CAPACITY_G)   { result = "CHECK"; l1 = "check bundle"; l2 = "OVERLOAD"; }
-  else if (net < 0.5f * APW_G) { result = "CHECK"; l1 = "check bundle"; l2 = "empty tray"; count = 0; }
+  else if (net < 0.5f * p.unitG) { result = "CHECK"; l1 = "check bundle"; l2 = "empty tray"; count = 0; }
+  else if (p.loose) {
+    float est = net / p.unitG;
+    count = lroundf(est);
+    u95 = ceilf(sheetU95(est, p.unitG) * 10.0f) / 10.0f;       // rounded up, never down
+    String label = "EST " + String(count) + " +/-" + String((long)ceilf(u95));
+    float diff = est - expected;
+    if (fabsf(diff) <= u95) { result = "WITHIN"; l1 = label; l2 = "within tol."; }
+    else if (expected == 500 && (fabsf(est - 480) <= u95 || fabsf(est - 516) <= u95)) { result = "CHECK"; l1 = "check ream"; l2 = label; }
+    else if (diff < 0) { result = "MISSING"; missing = lroundf(-diff); l1 = "-" + String(missing) + " SHEETS"; l2 = label; }
+    else { result = "EXTRA"; l1 = "+" + String(lroundf(diff)) + " SHEETS"; l2 = label; }
+  }
   else {
-    count = lroundf(net / APW_G);
+    count = lroundf(net / p.unitG);
     if (count == expected)      { result = "OK"; l1 = "Count " + String(count) + " OK"; l2 = "Exp " + String(expected); }
     else if (count < expected)  { result = "MISSING"; missing = expected - count; l1 = String(missing) + " MISSING"; l2 = "Count " + String(count) + "/" + String(expected); }
     else                        { result = "EXTRA"; l1 = String(count - expected) + " EXTRA"; l2 = "Count " + String(count) + "/" + String(expected); }
   }
   show(l1, l2);
-  if (result == "OK") { leds(true, false, false); beep(1, 120); }
+  if (result == "OK" || result == "WITHIN") { leds(true, false, false); beep(1, 120); }
   else if (result == "MISSING") { leds(false, true, false); beep(1, 600); }
   else { leds(false, false, true); beep(2, 120); }
 
@@ -234,21 +274,24 @@ void weighAndSend() {
     ",\"count\":" + countStr +
     ",\"expected\":" + String(expected) +
     ",\"missing\":" + String(missing) +
-    ",\"mode\":\"booklet\"" +
+    ",\"mode\":\"" + (p.loose ? "sheet" : "booklet") + "\"" +
     ",\"net_g\":" + jsNumber1(net) +
+    ",\"paper_type\":\"" + p.slug + "\"" +
     ",\"result\":\"" + result + "\"" +
     ",\"scale_id\":\"" + SCALE_ID + "\"" +
     ",\"seq\":" + seqBuf +
     ",\"stage\":\"" + STAGES[stage] + "\"" +
     ",\"ts\":\"" + isoNow() + "\"" +
-    ",\"u95\":null,\"v\":1}";
+    ",\"u95\":" + (u95 < 0 ? String("null") : jsNumber1(u95)) +
+    ",\"unit_g\":" + jsNumber1(p.unitG) +
+    ",\"v\":1}";
   String mac = hmacHex(body);
   String payload = body.substring(0, body.length() - 1) + ",\"hash\":null,\"hmac\":\"" + mac + "\"}";
 
   if (!mqtt.connected()) connectMQTT();
   bool ok = mqtt.publish(topic.c_str(), payload.c_str(), false);   // never retained
   sent++;
-  Serial.printf("[TEST] expected=%d net=%.1fg count=%ld -> %s\n", expected, net, count, l1.c_str());
+  Serial.printf("[TEST] %s expected=%d net=%.1fg count=%ld -> %s\n", p.slug, expected, net, count, l1.c_str());
   Serial.printf("[NET] %s seq=%s %s\n", ok ? "published" : "PUBLISH FAILED", seqBuf, topic.c_str());
   Serial.println(payload);
 
@@ -258,6 +301,18 @@ void weighAndSend() {
   else { stage = 0; bundleId = newBundleId(); expected = 0; }
   leds(false, false, false);
   showIdle();
+}
+
+// Keypad::getKey() reports only the first key in the library's list, so a key pressed while
+// the sketch was busy, before the last one was seen released, would be lost. Look at them all.
+String typed = "";
+char nextKey() {
+  if (keypad.getKeys())
+    for (int i = 0; i < LIST_MAX; i++)
+      if (keypad.key[i].stateChanged && keypad.key[i].kstate == PRESSED) typed += keypad.key[i].kchar;
+  if (!typed.length()) return 0;
+  char k = typed[0]; typed.remove(0, 1);
+  return k;
 }
 
 void setup() {
@@ -285,9 +340,10 @@ void setup() {
 void loop() {
   if (!mqtt.connected()) connectMQTT();
   mqtt.loop();
-  char k = keypad.getKey();
+  char k = nextKey();
   if (!k) return;
-  if (k >= '0' && k <= '9') { if (entry.length() < 2) entry += k; showIdle(); }
+  Serial.printf("[KEY] %c\n", k);
+  if (k >= '0' && k <= '9') { if (entry.length() < 3) entry += k; showIdle(); }
   else if (k == 'C') { entry = ""; showIdle(); }
   else if (k == '#') weighAndSend();
   else if (k == '*') {
@@ -298,6 +354,13 @@ void loop() {
   }
   else if (k == 'A') { stage = (stage + 1) % 4; showIdle(); }
   else if (k == 'B') { bundleId = newBundleId(); stage = 0; expected = 0; entry = ""; leds(false, false, false); showIdle(); }
+  else if (k == 'D' && entry.length()) {
+    int n = entry.toInt(); entry = "";
+    if (n < 1 || n > 6) { show("Paper type?", "1-6 then D"); delay(1200); showIdle(); return; }
+    paper = n - 1;                                  // a bundle holds one paper type
+    bundleId = newBundleId(); stage = 0; expected = 0; leds(false, false, false);
+    show(PAPERS[paper].name, String(PAPERS[paper].unitG, 1) + " g each"); delay(1000); showIdle();
+  }
   else if (k == 'D') {
     show(String("Sent ") + sent + "  " + (mqtt.connected() ? "MQTT ok" : "MQTT --"), String(readGrams(), 1) + " g");
     delay(1500); showIdle();

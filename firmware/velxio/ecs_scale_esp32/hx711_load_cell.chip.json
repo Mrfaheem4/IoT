@@ -1,0 +1,9 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "HX711 load cell",
+  "author": "ECS team",
+  "license": "MIT",
+  "description": "Simulated 5 kg load cell with an HX711. LOAD is the weight on the tray (0 to 6000 g), not a real pin.",
+  "pins": ["VCC", "GND", "SCK", "DT", "LOAD"],
+  "attributes": []
+}

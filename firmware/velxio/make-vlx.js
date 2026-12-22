@@ -1,12 +1,14 @@
 /* make-vlx.js: build the Velxio project (.vlx) for the simulated ESP32 scale.
    Used by the desktop app (with the app's own topic prefix) and from the command line:
      node firmware/velxio/make-vlx.js [prefix] > ecs-scale.vlx
+   simulations/velxio/build_sensor.py builds the same circuit through Velxio's MCP server.
    The circuit follows the ESP32 pin map in the build manual. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const SKETCH = path.join(__dirname, 'ecs_scale_esp32', 'ecs_scale_esp32.ino');
+const chipFile = (ext) => fs.readFileSync(path.join(__dirname, 'ecs_scale_esp32', 'hx711_load_cell.chip.' + ext), 'utf8');
 const PREFIX_RE = /^ecs-demo-[0-9a-f]{10}$/;
 
 function wire(id, a, ap, b, bp, color) {
@@ -19,9 +21,12 @@ function buildVlx(prefix) {
     .replace('const char* TOPIC_PREFIX = "ecs-demo-0000000000";', 'const char* TOPIC_PREFIX = "' + prefix + '";');
   const B = 'esp32';
   const components = [
-    { metadataId: 'hx711', id: 'hx711', x: 520, y: 60, properties: { type: '5kg' } },
+    // Velxio's ESP32 emulator refuses its stock HX711 part, so this chip plays one.
+    // Velxio compiles it from sourceC on Run. The knob sets the weight in grams.
+    { metadataId: 'custom-chip', id: 'hx711', x: 520, y: 40, properties: { chipName: 'HX711 load cell', sourceC: chipFile('c'), chipJson: chipFile('json'), wasmBase64: '', attrs: {} } },
+    { metadataId: 'potentiometer', id: 'load', x: 780, y: 50, properties: { min: 0, max: 6000, step: 10, value: 0, label: 'load 0-6000 g' } },
     { metadataId: 'lcd1602-i2c', id: 'lcd', x: 520, y: 220, properties: {} },
-    { metadataId: 'membrane-keypad', id: 'keypad', x: -330, y: 20, properties: {} },
+    { metadataId: 'membrane-keypad', id: 'keypad', x: 50, y: 350, properties: {} },
     { metadataId: 'resistor', id: 'r-g', x: 380, y: 400, properties: { value: '220' } },
     { metadataId: 'resistor', id: 'r-r', x: 450, y: 400, properties: { value: '220' } },
     { metadataId: 'resistor', id: 'r-y', x: 520, y: 400, properties: { value: '220' } },
@@ -36,6 +41,9 @@ function buildVlx(prefix) {
     wire('w-hx-gnd', B, 'GND', 'hx711', 'GND', black),
     wire('w-hx-dt', B, '16', 'hx711', 'DT', blue),
     wire('w-hx-sck', B, '17', 'hx711', 'SCK', orange),
+    wire('w-ld-vcc', B, '3V3', 'load', 'VCC', red),
+    wire('w-ld-gnd', B, 'GND', 'load', 'GND', black),
+    wire('w-ld-sig', 'load', 'SIG', 'hx711', 'LOAD', green),
     wire('w-lcd-vcc', B, '3V3', 'lcd', 'VCC', red),
     wire('w-lcd-gnd', B, 'GND', 'lcd', 'GND', black),
     wire('w-lcd-sda', B, '21', 'lcd', 'SDA', blue),

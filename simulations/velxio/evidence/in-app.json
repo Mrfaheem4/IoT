@@ -1,0 +1,26 @@
+{
+  "simulated": true,
+  "when": "2026-12-22T12:06:05.004Z",
+  "failed": 0,
+  "results": [
+    {
+      "name": "the app's Load button puts the scale into the real Velxio",
+      "ok": true
+    },
+    {
+      "name": "the board is free to use",
+      "ok": true,
+      "detail": "after Cancel in Velxio's new-project dialog"
+    },
+    {
+      "name": "the ESP32 runs in the panel and reaches the broker",
+      "ok": true,
+      "detail": "34 s from start"
+    },
+    {
+      "name": "29 of 30 booklets arrive in the app as MISSING",
+      "ok": true,
+      "detail": "22 Dec, 17:06 Exam hall Velxio ESP32 Answer booklet 1,160 g 29 of 30 1 missing 00000000…0000 0b64a28c…90bb"
+    }
+  ]
+}

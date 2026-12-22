@@ -1,0 +1,79 @@
+== run1-booklet
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (39 s from start)
+PASS  OK: 30 booklets of 30  (1200 g, count 30, OK, seq 979404580)
+PASS  missing: 29 of 30  (1160 g, count 29, MISSING, seq 979404670)
+PASS  extra: 31 of 30  (1240 g, count 31, EXTRA, seq 979404750)
+PASS  empty tray  (0 g, count 0, CHECK, seq 979404830)
+PASS  overload: 5.2 kg on a 5 kg cell  (5200 g, count null, CHECK, seq 979404910)
+7 passed, 0 failed, 80 s, slowest key 398 ms
+== run1-handover
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (51 s from start)
+PASS  handover hall  (1600 g, count 40, OK, seq 979404740)
+PASS  handover office_in  (1600 g, count 40, OK, seq 979404800)
+PASS  handover faculty  (1520 g, count 38, MISSING, seq 979404870)
+PASS  handover office_out  (1520 g, count 38, MISSING, seq 979404940)
+PASS  the app places the loss between office (in) and faculty  (VX-4DEB-2)
+PASS  hash chain of the four records verifies in the app  (4 of 4 links valid)
+8 passed, 0 failed, 82 s, slowest key 398 ms
+== run1-security
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (61 s from start)
+PASS  a genuine record first  (1200 g, count 30, OK, seq 979405670)
+PASS  a replayed record is rejected  (replay: seq 979405670 <= last seq 979405670)
+PASS  an edited record with the old HMAC is rejected
+PASS  a record with a made-up HMAC is rejected
+PASS  none of them entered the bundle  (1 record stored)
+PASS  the scale still works afterwards  (1200 g, count 30, OK, seq 979405770)
+8 passed, 0 failed, 80 s, slowest key 663 ms
+== run1-paper
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (48 s from start)
+PASS  question papers: 50 of 50, counted  (500 g, count 50, OK, seq 979405510)
+PASS  answer sheets: 100 of 100, estimated  (500 g, count 100 ±1.5, WITHIN, seq 979405610)
+PASS  the sheet estimate carries its uncertainty  (±1.5 sheets)
+PASS  answer sheets: 1 of 101 short stays within tolerance  (500 g, count 100 ±1.5, WITHIN, seq 979405710)
+PASS  answer sheets: about 2 of 100 gone  (490 g, count 98 ±1.5, MISSING, seq 979405820)
+PASS  MCQ sheets: about 19 of 100 gone  (500 g, count 81 ±1.1, MISSING, seq 979405920)
+8 passed, 0 failed, 99 s, slowest key 1521 ms
+== run2-booklet
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (47 s from start)
+PASS  OK: 30 booklets of 30  (1200 g, count 30, OK, seq 979406330)
+PASS  missing: 29 of 30  (1160 g, count 29, MISSING, seq 979406420)
+PASS  extra: 31 of 30  (1240 g, count 31, EXTRA, seq 979406500)
+PASS  empty tray  (0 g, count 0, CHECK, seq 979406580)
+PASS  overload: 5.2 kg on a 5 kg cell  (5200 g, count null, CHECK, seq 979406660)
+7 passed, 0 failed, 88 s, slowest key 606 ms
+== run2-handover
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (48 s from start)
+PASS  handover hall  (1600 g, count 40, OK, seq 979406500)
+PASS  handover office_in  (1600 g, count 40, OK, seq 979406560)
+PASS  handover faculty  (1520 g, count 38, MISSING, seq 979406620)
+PASS  handover office_out  (1520 g, count 38, MISSING, seq 979406690)
+PASS  the app places the loss between office (in) and faculty  (VX-16ED-2)
+PASS  hash chain of the four records verifies in the app  (4 of 4 links valid)
+8 passed, 0 failed, 79 s, slowest key 551 ms
+== run2-security
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (47 s from start)
+PASS  a genuine record first  (1200 g, count 30, OK, seq 979407280)
+PASS  a replayed record is rejected  (replay: seq 979407280 <= last seq 979407280)
+PASS  an edited record with the old HMAC is rejected
+PASS  a record with a made-up HMAC is rejected
+PASS  none of them entered the bundle  (1 record stored)
+PASS  the scale still works afterwards  (1200 g, count 30, OK, seq 979407370)
+8 passed, 0 failed, 63 s, slowest key 235 ms
+== run2-paper
+PASS  desktop app is connected to the broker  (redesigned app)
+PASS  simulated ESP32 booted and reached the broker  (43 s from start)
+PASS  question papers: 50 of 50, counted  (500 g, count 50, OK, seq 979407200)
+PASS  answer sheets: 100 of 100, estimated  (500 g, count 100 ±1.5, WITHIN, seq 979407280)
+PASS  the sheet estimate carries its uncertainty  (±1.5 sheets)
+PASS  answer sheets: 1 of 101 short stays within tolerance  (500 g, count 100 ±1.5, WITHIN, seq 979407370)
+PASS  answer sheets: about 2 of 100 gone  (490 g, count 98 ±1.5, MISSING, seq 979407450)
+PASS  MCQ sheets: about 19 of 100 gone  (500 g, count 81 ±1.1, MISSING, seq 979407540)
+8 passed, 0 failed, 86 s, slowest key 1120 ms
+8 of 8 groups passed in 343 s
