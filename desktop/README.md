@@ -46,6 +46,8 @@ The end-to-end checks need a display. They use a temporary data folder and a sta
 
 If the sketch in `firmware/velxio` can set the paper type, `1` to `6` followed by `D` chooses it. The Sensor page shows that step only when the sketch supports it.
 
+> **Known limit.** The local Velxio build tested on 22 December 2026 does not pass the load cell's weight to a simulated ESP32. The board reads 0 g whatever the slider says, so every result is **Check**, and it sometimes misses keypad presses. The same happens in Velxio in a normal browser. Until that is solved in `firmware/`, use the built-in scale to show counts.
+
 **Save .vlx** writes the same project to a file. In Velxio, open it with File → Import project.
 
 ### Change the Velxio address
