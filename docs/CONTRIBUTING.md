@@ -1,6 +1,6 @@
 # Contributing (3-person workflow)
 
-- **`main`** is always demo-ready: the site opens and `node --test tests/` passes. Vercel deploys every push to `main`.
+- **`main`** is always demo-ready: the site opens and `node --test tests/*.test.js` passes. Vercel deploys every push to `main`.
 - **Branches** are named `<area>/<what>`, for example `web/gauge-view`, `firmware/tinkercad-v1`, `report/section-5`. One person per branch; merge within 1–2 days.
 - **Pull request for everything**, reviewed by one other person. The 2-minute review: does it open, do tests pass, is everything labelled simulated or proposed? Squash-merge.
 - **Ownership:** A = `firmware/`, `simulations/`, `tests/`; B = `web/`; C = `report/`, `diagrams/`, `docs/`.

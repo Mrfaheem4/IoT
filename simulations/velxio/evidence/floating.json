@@ -1,0 +1,73 @@
+{
+  "simulated": true,
+  "when": "2026-12-22T13:37:49.326Z",
+  "failed": 0,
+  "results": [
+    {
+      "name": "basic: Load the scale opens this scale, and only this one",
+      "ok": true,
+      "detail": "11 parts"
+    },
+    {
+      "name": "basic: runs in the app and reaches the broker",
+      "ok": true,
+      "detail": "17 s after Run"
+    },
+    {
+      "name": "basic: Dashboard keeps the sensor in the floating window",
+      "ok": true
+    },
+    {
+      "name": "basic: 30 of 30 booklets, weighed in the floating window",
+      "ok": true,
+      "detail": "1200 g, OK"
+    },
+    {
+      "name": "basic: dragged and closed, the sensor still sends",
+      "ok": true,
+      "detail": "office_in, 2 missing"
+    },
+    {
+      "name": "basic: reopened, and Velxio was never reloaded",
+      "ok": true
+    },
+    {
+      "name": "basic: both weighings are in the app's timeline",
+      "ok": true,
+      "detail": "22 Dec, 18:37 Exam office (in) Velxio ESP32 Answer booklet 1,120 g 28 of 30 2 missing 81a55d0d…0301 0fc36d75…e4e7"
+    },
+    {
+      "name": "advanced: Load the scale opens this scale, and only this one",
+      "ok": true,
+      "detail": "17 parts"
+    },
+    {
+      "name": "advanced: runs in the app and reaches the broker",
+      "ok": true,
+      "detail": "20 s after Run"
+    },
+    {
+      "name": "advanced: Dashboard keeps the sensor in the floating window",
+      "ok": true
+    },
+    {
+      "name": "advanced: 30 of 30 booklets, weighed in the floating window",
+      "ok": true,
+      "detail": "1198.7 g, OK"
+    },
+    {
+      "name": "advanced: dragged and closed, the sensor still sends",
+      "ok": true,
+      "detail": "office_in, 2 missing"
+    },
+    {
+      "name": "advanced: reopened, and Velxio was never reloaded",
+      "ok": true
+    },
+    {
+      "name": "advanced: both weighings are in the app's timeline",
+      "ok": true,
+      "detail": "22 Dec, 18:37 Exam office (in) Velxio advanced scale Answer booklet 1,118.8 g 28 of 30 2 missing ae7bc0be…6cbb b8fd927c…0008"
+    }
+  ]
+}

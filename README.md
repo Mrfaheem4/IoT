@@ -80,10 +80,10 @@ then open <http://localhost:8080/>. Or, with Node:
 npx serve web
 ```
 
-**Run the tests** (Node 18 or later, no dependencies):
+**Run the tests** (Node 22 or later, no dependencies; Node 18 and 20 also work in bash, but not in PowerShell):
 
 ```powershell
-node --test tests/
+node --test tests/*.test.js
 ```
 
 Useful dashboard URLs (reproducible screenshots):

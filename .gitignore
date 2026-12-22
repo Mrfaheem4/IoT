@@ -56,3 +56,6 @@ desktop.ini
 *.log
 *.tmp
 .claude/
+
+# ---- Desktop app build output ----
+desktop/release/

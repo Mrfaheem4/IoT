@@ -77,6 +77,17 @@
 
   function computeHmac(rec, key, which) { return hmacHex(key, signingString(rec), which); }
 
+  /* Does the HMAC cover this stored record? A device that does not chain signs its record before
+     ingest adds prev_hash, so that form is accepted too. The link itself is checked by the hash. */
+  function hmacMatches(rec, key) {
+    return computeHmac(rec, key).then(function (m) {
+      if (m === rec.hmac) return true;
+      var asSent = Object.assign({}, rec);
+      delete asSent.prev_hash;
+      return computeHmac(asSent, key).then(function (m2) { return m2 === rec.hmac; });
+    });
+  }
+
   /* Sign a record as a device would: sets prev_hash (if missing), hash and hmac. */
   function seal(rec, prevHash, key) {
     var r = Object.assign({}, rec);
@@ -105,12 +116,12 @@
     var res = [], expectedPrev = ZERO, broken = false, p = Promise.resolve();
     records.forEach(function (rec) {
       p = p.then(function () {
-        return Promise.all([computeHash(rec), key && rec.hmac ? computeHmac(rec, key) : Promise.resolve(null)]);
+        return Promise.all([computeHash(rec), key && rec.hmac ? hmacMatches(rec, key) : Promise.resolve(false)]);
       }).then(function (v) {
-        var h = v[0], m = v[1];
+        var h = v[0];
         var linkOk = rec.prev_hash === expectedPrev;
         var hashOk = rec.hash === h;
-        var hmacOk = key ? (rec.hmac ? rec.hmac === m : false) : null;
+        var hmacOk = key ? v[1] : null;
         var reasons = [];
         if (!hashOk) reasons.push('content changed (hash mismatch)');
         if (!linkOk) reasons.push('broken link (prev_hash does not match the recomputed previous hash)');

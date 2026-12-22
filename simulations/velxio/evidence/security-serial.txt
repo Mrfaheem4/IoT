@@ -1,0 +1,29 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1396
+load:0x40078000,len:13700
+load:0x40080400,len:3008
+entry 0x40080574
+Exam Script Scale (Velxio ESP32 build)
+[SCALE] raw at boot 0 counts (0.0 g at 420 counts/g)
+[NET] topic ecs-demo-90242f0b62/v1/scale/VELXIO-ESP32/record
+W (13887) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+.....
+[NET] WiFi connected, IP 192.168.4.15
+[NET] clock 2026-12-22T11:58:41Z
+[NET] MQTT connected as ecs-velxio-69c412de
+[KEY] B
+[KEY] 3
+[KEY] 0
+[KEY] #
+[TEST] answer-booklet expected=30 net=1200.0g count=30 -> Count 30 OK
+[NET] published seq=979407280 ecs-demo-90242f0b62/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-12DE-2","count":30,"expected":30,"missing":0,"mode":"booklet","net_g":1200,"paper_type":"answer-booklet","result":"OK","scale_id":"VELXIO-ESP32","seq":979407280,"stage":"hall","ts":"2026-12-22T11:58:48Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"652d75773b27979bdfe5ced73930ce15b6b8de3123f3c887f634d7eabf622ad3"}
+[KEY] #
+[TEST] answer-booklet expected=30 net=1200.0g count=30 -> Count 30 OK
+[NET] published seq=979407370 ecs-demo-90242f0b62/v1/scale/VELXIO-ESP32/record
+{"bundle_id":"VX-12DE-2","count":30,"expected":30,"missing":0,"mode":"booklet","net_g":1200,"paper_type":"answer-booklet","result":"OK","scale_id":"VELXIO-ESP32","seq":979407370,"stage":"office_in","ts":"2026-12-22T11:58:57Z","u95":null,"unit_g":40,"v":1,"hash":null,"hmac":"b32c2ae7c518d26ba0779bac723925de50c5292137c720fa70a581275c463b0b"}
