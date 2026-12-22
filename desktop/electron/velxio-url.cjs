@@ -1,7 +1,7 @@
 /* The Velxio address: what the user may set, and the one origin the panel may show. */
 'use strict';
 
-const DEFAULT_VELXIO_URL = 'http://localhost:3080/editor';
+const DEFAULT_VELXIO_URL = 'http://127.0.0.1:3080/editor/';
 
 // Plain http is only allowed for this computer and private networks.
 function isPrivateHost(h) {
@@ -22,7 +22,7 @@ function parseVelxioUrl(input) {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return { ok: false, error: 'Use an http or https address' };
   if (u.username || u.password) return { ok: false, error: 'Leave user names and passwords out of the address' };
   if (u.protocol === 'http:' && !isPrivateHost(u.hostname)) return { ok: false, error: 'Use https for addresses outside this network' };
-  if (u.pathname === '/') u.pathname = '/editor';
+  if (u.pathname === '/') u.pathname = '/editor/';
   u.hash = '';
   return { ok: true, url: u.href, origin: u.origin };
 }

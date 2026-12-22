@@ -10,8 +10,8 @@ const { parseVelxioUrl, sameOrigin, DEFAULT_VELXIO_URL } = require(path.join(des
 const { createStorage } = require(path.join(desktop, 'electron', 'storage.cjs'));
 
 test('Velxio address: accepted forms', () => {
-  assert.equal(parseVelxioUrl(DEFAULT_VELXIO_URL).origin, 'http://localhost:3080');
-  assert.equal(parseVelxioUrl('localhost:3080').url, 'http://localhost:3080/editor');
+  assert.equal(parseVelxioUrl(DEFAULT_VELXIO_URL).origin, 'http://127.0.0.1:3080');
+  assert.equal(parseVelxioUrl('localhost:3080').url, 'http://localhost:3080/editor/');
   assert.equal(parseVelxioUrl('http://192.168.1.20:3080').ok, true);
   assert.equal(parseVelxioUrl('https://velxio.dev/editor/').url, 'https://velxio.dev/editor/');
 });
