@@ -32,8 +32,8 @@ The end-to-end checks need a display. They use a temporary data folder and a sta
 1. Start Velxio on this computer. The app looks for it at `http://127.0.0.1:3080/editor/`.
 2. Open **Sensor** and press **Load the scale**. The app imports the circuit, the sketch and its libraries, and writes this installation's topic into the sketch.
 3. Press **Run** in Velxio. The first compile can take a minute or two. Wait until the display shows the handover.
-4. Click the load cell and set its weight. One booklet is 40 g, so 30 booklets is 1,200 g.
-5. Type the expected count on the keypad, then press `#`. The result shows on the LCD and LEDs, and the same record appears in the app.
+4. Turn the load knob to set the weight, from 0 to 6,000 g. One booklet is 40 g, so 30 booklets is 1,200 g.
+5. Type the expected count on the keypad, then press `#`. Hold each key until the display changes, because Velxio can miss a quick press on a busy computer. The result shows on the LCD and LEDs, and the same record appears in the app.
 
 | Key | Action |
 |---|---|
@@ -46,7 +46,7 @@ The end-to-end checks need a display. They use a temporary data folder and a sta
 
 If the sketch in `firmware/velxio` can set the paper type, `1` to `6` followed by `D` chooses it. The Sensor page shows that step only when the sketch supports it.
 
-> **Known limit.** The local Velxio build tested on 22 December 2026 does not pass the load cell's weight to a simulated ESP32. The board reads 0 g whatever the slider says, so every result is **Check**, and it sometimes misses keypad presses. The same happens in Velxio in a normal browser. Until that is solved in `firmware/`, use the built-in scale to show counts.
+> The knob needs the project from `firmware/velxio` that includes the custom "HX711 load cell" chip. The older project uses Velxio's own HX711 part, which its ESP32 emulator refuses, so the board always reads 0 g. The Sensor page describes the version it finds.
 
 **Save .vlx** writes the same project to a file. In Velxio, open it with File → Import project.
 
