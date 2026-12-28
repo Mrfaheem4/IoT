@@ -1,8 +1,12 @@
-\section{System Design}\label{sec:design}
+\section{How the Scale Thinks}\label{sec:design}
 
-Fig.~\ref{fig:flow} shows the logic of the sketch. The device tares when it starts. After the correct PIN and an expected count from 1 to 99, pressing \code{\#} starts a weighing. The controller takes five readings. If they differ by 20~g or more, which is half a booklet, it shows ``Hold still...'' and gives no result.
+Fig.~\ref{fig:flow} shows what goes on inside the scale. When it is turned on, it weighs the empty tray and calls that zero. Then it asks for the PIN and the expected number, which can be from 1 to 99.
 
-A steady reading is then checked. A net weight that is negative, above 5~kg or below half a booklet gives ``check bundle''. Otherwise the count from~\eqref{eq:count} is compared with the expected count. The result is shown first and the record is printed afterwards. In the real device this order means the user never waits for the network.
+The user puts the bundle down and presses \code{\#}. The scale takes five quick readings. If they differ by half a booklet or more, the bundle is still moving. The scale says ``Hold still...'' and does not guess.
+
+If the weight is steady, the scale asks itself a few questions. Is the tray empty? Is the bundle too heavy? If so, it says ``check bundle''. If not, it counts the booklets and compares the number with the one that was typed.
+
+The answer always comes first, and the record is printed after that. In the real device, this means that nobody has to wait for the internet.
 
 \begin{figure}[!t]
 \centering
@@ -11,14 +15,14 @@ A steady reading is then checked. A net weight that is negative, above 5~kg or b
   st/.style={pr,rounded corners=2.4mm},
   de/.style={draw,diamond,aspect=2.7,align=center,inner sep=0.5pt},
   re/.style={draw,align=center,text width=19mm,inner sep=2pt,minimum height=6mm}]
-\node[st] (a) {Start and tare};
+\node[st] (a) {Start and set zero};
 \node[pr,below=of a] (b) {Enter PIN, then expected count};
 \node[pr,below=of b] (c) {Press \code{\#}: take five readings};
 \node[de,below=of c] (d) {steady?};
 \node[de,below=of d] (e) {weight in\\range?};
-\node[pr,below=of e] (f) {count = round(net / 40 g)};
-\node[de,below=of f] (g) {count =\\expected?};
-\node[de,below=of g] (h) {count $<$\\expected?};
+\node[pr,below=of e] (f) {Turn weight into a count};
+\node[de,below=of f] (g) {same as\\expected?};
+\node[de,below=of g] (h) {fewer than\\expected?};
 \node[re,right=9mm of d] (d1) {Hold still...};
 \node[re,right=9mm of e] (e1) {check bundle\\yellow, 2 beeps};
 \node[re,right=9mm of g] (g1) {Count OK\\green, 1 beep};
@@ -35,5 +39,5 @@ A steady reading is then checked. A net weight that is negative, above 5~kg or b
 \draw (e1.east)--(r);\draw (g1.east)--(g1.east-|r);\draw (h1.east)--(h1.east-|r);
 \draw[->] (r)|-(p.east);
 \end{tikzpicture}
-\caption{Flowchart of the simulated edge logic. The next weighing starts again at the \code{\#} key.}\label{fig:flow}
+\caption{How the scale thinks. The next weighing starts again at the \code{\#} key.}\label{fig:flow}
 \end{figure}

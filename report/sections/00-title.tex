@@ -1,15 +1,14 @@
 \title{Exam Script Chain-of-Custody Scale:\\ A Feasibility Report}
 
-% ---- Fill in: replace each \blank{...} with the name / CMS ID ----
 \author{%
-\IEEEauthorblockN{\blank{3.6cm}}
-\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\IEEEauthorblockN{Abdullah Waleed Ahmed}
+\IEEEauthorblockA{CMS ID: 509666}
 \and
-\IEEEauthorblockN{\blank{3.6cm}}
-\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\IEEEauthorblockN{Faheem Ahmed Khan}
+\IEEEauthorblockA{CMS ID: 534662}
 \and
-\IEEEauthorblockN{\blank{3.6cm}}
-\IEEEauthorblockA{CMS ID: \blank{2.4cm}}
+\IEEEauthorblockN{Rehan Haider}
+\IEEEauthorblockA{CMS ID: 508160}
 \linebreakand
 \IEEEauthorblockA{\textit{CS235 Internet of Things}\\
 National University of Sciences and Technology (NUST), Pakistan}
@@ -22,7 +21,7 @@ National University of Sciences and Technology (NUST), Pakistan}
 \maketitle
 
 \begin{abstract}
-After an examination, bundles of answer booklets pass through several hands. If a booklet goes missing, it is hard to show at which handover it was lost. This report proposes a low-cost weighing station for each handover point. The user enters a PIN and the expected number of booklets, the scale weighs the bundle, and the controller converts the weight to a count. It then shows OK, the number missing, or a request to check the bundle, using a display, LEDs and a buzzer. The sensing, counting and alert logic was built and tested in Tinkercad Circuits on an Arduino Uno, with a force sensor standing in for the load cell. All three test conditions (correct count, one booklet missing, empty tray) gave the expected result. A desktop application shows the custody history of each bundle and was also tested with a simulated ESP32 in a second simulator, Velxio. The physical device, secure network and server are proposed: an ESP32 would send each record over Wi-Fi using MQTT with TLS to a server that keeps a tamper-evident log. One unit is estimated to cost \Rs5,400. The main limitations are that weight does not prove identity, booklet weight varies, and the simulation cannot show real weighing accuracy.
+When an exam ends, the answer booklets begin a journey. They go from the exam hall to the exam office, then to a teacher, and then back again. If one booklet goes missing on the way, nobody can say where it was lost. This report tells the story of a small scale that helps. At every stop, the bundle is weighed. The scale works out how many booklets are there and says OK, or says how many are missing. We built and tested the scale in Tinkercad with an Arduino Uno. We tried a full bundle, a bundle with one booklet missing, and an empty tray, and it gave the right answer each time. We also made a desktop app that shows the journey of each bundle. The real device, its secure internet link and its server are still only a plan. One real unit would cost about \Rs5,400. The scale has limits: it can count booklets, but it cannot tell whose booklets they are.
 \end{abstract}
 
 \begin{IEEEkeywords}

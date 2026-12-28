@@ -1,18 +1,19 @@
-\section{Components and Estimated Cost}\label{sec:cost}
+\section{The Parts and Their Cost}\label{sec:cost}
 
-\subsection{Component Choices}
+\subsection{Why These Parts?}
+Every part in the real device has a job:
 \begin{itemize}
-\item \textbf{5~kg load cell}~\cite{sparkfun-tal220}. At an assumed 40~g per booklet, 30 to 50 booklets weigh 1.2 to 2.0~kg. The 5~kg range leaves room for a tray and for heavier booklets. A 1~kg cell would be too small.
-\item \textbf{HX711 amplifier.} A 24-bit converter made for load cells~\cite{adafruit-hx711}. Its resolution is far finer than the 40~g step between booklets.
-\item \textbf{ESP32 board.} It has built-in Wi-Fi and 520~KB of SRAM~\cite{esp32ds}, enough for an encrypted connection. The Arduino Uno has 2~KB and no Wi-Fi, so it is used only in the simulation.
-\item \textbf{Keypad, 16$\times$2 LCD, three LEDs and a buzzer.} These are cheap and readable without a phone or computer. The sound helps when the user is not looking at the display.
+\item \textbf{The load cell feels the weight}~\cite{sparkfun-tal220}. We guess that a booklet weighs 40~g, so 30 to 50 booklets weigh 1.2 to 2~kg. A 5~kg load cell can hold that easily, with room for a tray. A 1~kg one would be too small.
+\item \textbf{The HX711 reads the load cell.} The signal from a load cell is tiny, and this chip is made to measure it~\cite{adafruit-hx711}.
+\item \textbf{The ESP32 is the brain.} It has Wi-Fi built in and enough memory to send protected messages~\cite{esp32ds}. The Arduino Uno has no Wi-Fi, so we use it only in the simulation.
+\item \textbf{The keypad, screen, lights and buzzer talk to the user.} They are cheap and easy to understand, and nobody needs a phone.
 \end{itemize}
 
-\subsection{Cost of One Unit}
-Table~\ref{tab:bom} estimates the cost of one device. Prices were collected from Pakistani online shops~\cite{digilog} in December 2026 and will change. Items marked * are our own estimates.
+\subsection{What Would It Cost?}
+One unit would cost about \Rs5,400. Table~\ref{tab:bom} shows the full list. We looked at Pakistani online shops~\cite{digilog} in December 2026, and prices will change. The items marked * are our own guesses. The Tinkercad version is free.
 
 \begin{table}[!t]
-\caption{Estimated Cost of One Proposed Unit}\label{tab:bom}
+\caption{Estimated Cost of One Real Unit}\label{tab:bom}
 \centering\footnotesize
 \begin{tabularx}{\columnwidth}{@{}Yr@{}}
 \toprule
@@ -35,7 +36,5 @@ Optional RFID reader and tags* & 450\\
 \end{tabularx}
 \end{table}
 
-The Tinkercad version costs nothing, because no hardware is bought.
-
-\subsection{Cost of a Rollout}
-The number of exam halls at NUST was not found, so this is an illustration only. Thirty units with RFID cost \Rs175,500. Adding three spares (\Rs17,550), calibration weights (\Rs8,000) and 200 RFID badges (\Rs10,000) gives about \Rs211,000, or roughly \Rs7,000 per hall. This assumes an existing NUST server and does not price staff time.
+\subsection{And for the Whole University?}
+We do not know how many exam halls NUST has, so let us imagine 30. Thirty units, three spares, some test weights and 200 RFID cards would cost about \Rs211,000. That is about \Rs7,000 for each hall. This assumes that NUST already has a server, and it does not include staff time.
