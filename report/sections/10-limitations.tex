@@ -1,11 +1,12 @@
-\section{Limitations}\label{sec:limits}
+\section{What It Cannot Do (Limitations)}\label{sec:limits}
 
+No device is perfect. These are the limits of ours:
 \begin{enumerate}
-\item \textbf{Weight does not prove identity.} A swapped booklet of the same weight would pass, so the scale would not have detected the Federal Board case~\cite{fbise-dawn}. Seals, bundle labels and signatures are still needed.
-\item \textbf{Booklet weight varies.} Extra sheets, staples and different booklet types change the weight. The scale is least reliable for large or mixed bundles.
-\item \textbf{Paper absorbs moisture.} Its weight changes with the humidity of the room~\cite{valmet}, so a bundle can become heavier or lighter without losing a booklet.
-\item \textbf{The simulation is a stand-in.} The force sensor tests the logic only. It says nothing about accuracy, drift or noise in a real load cell. The network was tried only in Velxio, without encryption or confirmed delivery. The server was not built.
-\item \textbf{It depends on correct use.} A wrong expected count, a shared PIN or a skipped weighing defeats the check.
-\item \textbf{It needs approval and upkeep.} The network needs permission from NUST IT, and each scale needs regular calibration.
-\item \textbf{Loose sheets can only be estimated.} A possible extension is to count loose A4 sheets of about 5~g each. Copy paper alone can vary by $\pm$3 in 80~g/m\textsuperscript{2}~\cite{lomax}, which is about $\pm$19 sheets in 500. Calibrating with 20 sheets from the same pack would reduce this to about $\pm$5, if sheet weight varies by 1.5\% and scale noise is 0.3~g. Both values are assumptions. One missing sheet in a full pack could not be detected.
+\item \textbf{It does not know whose booklet it is.} If someone swaps one booklet for another of the same weight, the scale sees nothing. It would not have caught the Federal Board case~\cite{fbise-dawn}. Seals, labels and signatures are still needed.
+\item \textbf{Booklets are not all the same.} Extra sheets and staples change the weight. Big or mixed bundles are the hardest.
+\item \textbf{Paper drinks water from the air.} On a damp day, paper gets heavier~\cite{valmet}, so the weight can change even when no booklet is lost.
+\item \textbf{A simulation is not the real thing.} Our force sensor shows how the scale thinks, not how well a real load cell weighs. We tried the network only in Velxio, without encryption, and we did not build the server.
+\item \textbf{People can make mistakes.} A wrong number, a shared PIN or a skipped weighing can fool the system.
+\item \textbf{It needs permission and care.} NUST IT must allow it on the network, and each scale must be checked from time to time.
+\item \textbf{Loose sheets can only be guessed.} One sheet is very light, and the weight of copy paper changes a little from pack to pack~\cite{lomax}. One lost sheet in a pack of 500 would not be noticed.
 \end{enumerate}

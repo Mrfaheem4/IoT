@@ -1,39 +1,37 @@
-\section{Feasibility}\label{sec:feas}
+\section{Could It Really Work? (Feasibility)}\label{sec:feas}
 
-\subsection{Technical Feasibility}
-Table~\ref{tab:tech} summarizes the main parts. The key question is whether one missing booklet can be detected.
+\subsection{Can It Be Built? (Technical Feasibility)}
+Mostly, yes. Table~\ref{tab:tech} goes through the parts. But one question worried us: can the scale really notice \emph{one} missing booklet?
 
 \begin{table}[!t]
-\caption{Technical Feasibility}\label{tab:tech}
+\caption{Can Each Part Be Done?}\label{tab:tech}
 \centering\footnotesize
 \begin{tabularx}{\columnwidth}{@{}L{22mm}L{17mm}Y@{}}
 \toprule
-\textbf{Part} & \textbf{Feasible?} & \textbf{Reason}\\
+\textbf{Part} & \textbf{Possible?} & \textbf{Reason}\\
 \midrule
-Weighing & Yes & Load cells with an HX711 are widely used in low-cost scales~\cite{sparkfun-hx711}.\\
-Counting & Yes, with a baseline & A fixed average weight is not reliable enough for large bundles.\\
-Local alerts & Yes & Shown working in Tinkercad.\\
-Wi-Fi and MQTT & Yes & Supported on the ESP32~\cite{emqx} and tried in Velxio.\\
-Campus Wi-Fi & Needs approval & The ESP32 supports enterprise Wi-Fi~\cite{esp32ent}, but NUST must allow the device.\\
+Weighing & Yes & Load cells with an HX711 are used in many cheap scales~\cite{sparkfun-hx711}.\\
+Counting & Yes, with the first weight & One fixed booklet weight is not good enough for big bundles.\\
+Lights and beeps & Yes & The lights work in Tinkercad. The beep still needs a listening test.\\
+Wi-Fi and MQTT & Yes & The ESP32 can do it~\cite{emqx}, and we tried it in Velxio.\\
+Campus Wi-Fi & Needs permission & The ESP32 can join this kind of Wi-Fi~\cite{esp32ent}, but NUST must allow the device.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Assume that booklets weigh 40~g on average with a standard deviation of 2~g. For a bundle of 50, the total varies by about
-\begin{equation}
-\sigma_{T}=2\sqrt{50}\approx 14~\text{g}.
-\end{equation}
-The count in~\eqref{eq:count} becomes wrong when the total is off by more than half a booklet, or 20~g. That is only $1.4\,\sigma_{T}$, so roughly 16\% of complete bundles would show a wrong count. This is why the proposed device uses a baseline weight. When the same booklets are weighed again, this variation cancels, and only sensor noise and moisture remain. Both assumed values must be checked by weighing real booklets.
+For small bundles it is easy. For big ones it is harder. Each booklet is a little lighter or heavier than the next, and in a bundle of 50 these small differences add up. If booklets usually differ by about 2~g, we estimate that about one full bundle in six would show the wrong count.
 
-Power is not a concern. We estimate a typical current of about 150~mA at 5~V. A 10,000~mAh power bank with 6,000~mAh usable would then last about 40~hours.
+This is why the real device remembers the first weight. At the next stop, the same booklets are on the tray, so their small differences no longer matter. The 40~g and 2~g are our guesses. They must be checked with real booklets.
 
-\subsection{Operational Feasibility}
+Power is not a problem. We estimate that a normal power bank could run the scale for about 40 hours.
+
+\subsection{Would People Use It? (Operational Feasibility)}
 \begin{itemize}
-\item \textbf{Fit with current work.} Bundles are already handed over in person. We estimate that the scale adds one to two minutes.
-\item \textbf{Training.} The user enters a PIN and a count, places the bundle and reads one message. A one-page guide and a short demonstration should be enough.
-\item \textbf{After an alarm.} Staff recount by hand, seal the bundle and report to the examinations office. NUST would need to approve this procedure.
-\item \textbf{Room needs.} Each point needs a table and a power socket or power bank.
-\item \textbf{Rollout.} Start with a few units in mock examinations, then one school, then the others.
+\item \textbf{It fits the work.} Bundles are already handed over in person. We think that the scale adds one or two minutes.
+\item \textbf{It is easy to learn.} Type a PIN, type a number, put down the bundle and read the answer. A one-page guide should be enough.
+\item \textbf{There is a plan for bad news.} If a booklet is missing, staff count by hand, seal the bundle and tell the exam office. NUST would need to agree to this.
+\item \textbf{It needs little space.} A table and a power socket are enough.
+\item \textbf{It can start small.} Try a few scales in practice exams, then in one school, and then in the rest.
 \end{itemize}
 
-The scale supports the existing process. It does not replace signatures or the judgment of staff.
+The scale helps people. It does not replace their signatures or their judgment.

@@ -1,28 +1,30 @@
-\section{Seven-Layer IoT Architecture}\label{sec:arch}
+\section{The Seven Layers of IoT}\label{sec:arch}
 
-IoT architectures are described in several ways in the literature~\cite{arch-compare}. This report uses the seven layers given in the course. Table~\ref{tab:layers} explains each one, and Fig.~\ref{fig:block} shows how data moves between them.
+An IoT system is often explained in layers, and different writers use different ones~\cite{arch-compare}. We use the seven layers from our course. To see how they work, let us follow one reading.
+
+The bundle lands on the tray, and the sensor \emph{feels} its weight. The controller, at the \emph{edge}, counts the booklets and turns on a light. The network \emph{carries} the record away. The server \emph{processes} it and keeps it safe. At last, the exam office sees it in an \emph{app}. Security protects every step. Fig.~\ref{fig:block} draws this path, and Table~\ref{tab:layers} explains each layer.
 
 \begin{table*}[!t]
-\caption{Seven-Layer Architecture of the Proposed System}\label{tab:layers}
+\caption{The Seven Layers of Our System}\label{tab:layers}
 \centering\footnotesize
 \renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\textwidth}{@{}L{19mm}YL{29mm}L{42mm}L{31mm}@{}}
 \toprule
-\textbf{Layer} & \textbf{In this project} & \textbf{Data} & \textbf{Decision or action} & \textbf{Status}\\
+\textbf{Layer} & \textbf{What it does here} & \textbf{Data} & \textbf{What it decides} & \textbf{Status}\\
 \midrule
-1. Perception & A load cell with an HX711 measures the weight of the bundle. A keypad takes the PIN and expected count. A switch detects opening of the case. & Weight, PIN, expected count & None. This layer only senses. & Force sensor, keypad \Sim; HX711 \Vel; load cell, switch \Prop\\
+1. Perception & Feels the weight of the bundle with a load cell and HX711. The keypad takes the PIN and the expected count. A switch notices if the case is opened. & Weight, PIN, expected count & Nothing. It only senses. & Force sensor, keypad \Sim; HX711 \Vel; load cell, switch \Prop\\
 \addlinespace
-2. Transport & ESP32 Wi-Fi, using MQTT with TLS. In Tinkercad, the Serial Monitor only prints the record that would be sent. & One JSON record per weighing (Section~\ref{sec:connected}) & Keep unsent records and retry when the link returns. & Serial output \Sim; Wi-Fi, MQTT \Vel; TLS \Prop\\
+2. Transport & Carries the record over Wi-Fi, using MQTT (a light way to send messages) with TLS (encryption). In Tinkercad, the record is only printed on the Serial Monitor. & One record per weighing (Section~\ref{sec:connected}) & If the internet is down, keep the record and send it later. & Serial output \Sim; Wi-Fi, MQTT \Vel; TLS \Prop\\
 \addlinespace
-3. Edge & Arduino Uno in the simulation, ESP32 in the real device. Tares, finds the net weight, counts, and compares. & Net weight, count, expected count & OK: green LED. Missing: red LED. Extra, empty or out of range: yellow LED. Each has its own message and beep. & Logic and outputs \Sim; ESP32 \Vel\\
+3. Edge & The controller works out the count and compares it. This is an Arduino Uno in Tinkercad and an ESP32 in the real device. & Weight, count, expected count & OK: green light. Missing: red light. Extra, empty or too heavy: yellow light. Each has its own message and beep. & Counting and lights \Sim; ESP32 \Vel\\
 \addlinespace
-4. Processing & An MQTT broker passes records to Node-RED, which cleans them and stores them in MySQL. & Custody records and history of each bundle & Reject altered or repeated records, remove duplicates, find a drop in count between handovers. & \Prop\\
+4. Processing & An MQTT broker (a post office for messages) passes the record to Node-RED, which cleans it and stores it in a MySQL database. & Records and the history of each bundle & Refuse changed or repeated records. Find where the count went down. & \Prop\\
 \addlinespace
-5. Application & A dashboard for exam staff: bundle list, custody timeline, alerts and paper records. & Records from layer 4 & Acknowledge an alert, record a hand recount, export a report. & Software prototypes on simulated records (Section~\ref{sec:software})\\
+5. Application & An app for exam staff shows the bundles, their journeys and any alerts. & Records from layer 4 & Staff answer an alert, note a hand count, or save a report. & Samples with made-up records (Section~\ref{sec:software})\\
 \addlinespace
-6. Business & Not required by the brief. Fewer re-examinations and clearer responsibility. & -- & -- & \Prop\\
+6. Business & Not required. Fewer repeat exams and clearer responsibility. & -- & -- & \Prop\\
 \addlinespace
-7. Security & Not required by the brief. Protection across all layers, shown as the outer boundary in Fig.~\ref{fig:block}. & Keys, user roles & Refuse a wrong PIN or an unsigned record. & PIN check \Sim; the rest \Prop\\
+7. Security & Not required. Protects all the layers, shown as the outer line in Fig.~\ref{fig:block}. & Keys, user roles & Refuse a wrong PIN or an unsigned record. & PIN check \Sim; the rest \Prop\\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -50,16 +52,16 @@ IoT architectures are described in several ways in the literature~\cite{arch-com
 \node[draw,densely dotted,very thick,inner xsep=2.5mm,inner ysep=2.5mm,fit=(p)(a)(o)] (sec) {};
 \end{scope}
 \node[anchor=south east,align=right,font=\footnotesize] at ([xshift=-2mm,yshift=1mm]sec.south east)
- {\textbf{7. SECURITY across the whole system:} PIN \Sim; tamper switch, TLS,\\signed records, hash-chained log, user roles \Prop};
+ {\textbf{7. SECURITY across the whole system:} PIN \Sim; tamper switch, TLS,\\signed and linked records, user roles \Prop};
 \end{tikzpicture}
-\caption{Block diagram, from sensor to user application. Solid boxes and arrows are simulated in Tinkercad \Sim; dashed ones are not part of the Tinkercad circuit: they are proposed \Prop\ or were tried separately in Velxio \Vel. The dotted boundary shows security as protection across the system.}\label{fig:block}
+\caption{The path of a reading, from the sensor to the user. Solid boxes run in Tinkercad \Sim. Dashed boxes do not: they are planned \Prop\ or were tried separately in Velxio \Vel. The dotted line around everything is security.}\label{fig:block}
 \end{figure*}
 
-\subsection{Security Across the System}
-The brief asks for security to be shown as protection across the system. The proposed measures follow the layers, an approach also used in surveys of IoT security~\cite{iot-sec-survey}:
+\subsection{Keeping It Safe}
+A record is only useful if people can trust it. So each part of the system has its own guard, an idea also found in studies of IoT security~\cite{iot-sec-survey}:
 \begin{itemize}
-\item \textbf{Device:} a PIN for each user, a lock-out after three wrong tries, and a switch that detects opening of the case. The simulation has one demonstration PIN and no lock-out.
-\item \textbf{Network:} TLS encryption, and a signature and sequence number on each record so that false or repeated records are refused.
-\item \textbf{Server:} each stored record includes the hash of the one before it, so a later edit can be detected.
-\item \textbf{Application:} staff see only what their role needs. No student names or marks are stored.
+\item \textbf{The device} asks each user for a PIN, locks after three wrong tries, and notices if its case is opened. Our simulation has one PIN and no lock.
+\item \textbf{The network} hides the messages from others. Each message is signed and numbered, so fake or repeated ones are refused.
+\item \textbf{The server} links each record to the one before it. If someone changes an old record, the link breaks.
+\item \textbf{The app} shows people only what they need. It keeps no student names or marks.
 \end{itemize}

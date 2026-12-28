@@ -1,27 +1,30 @@
-\section{Introduction and Problem Statement}\label{sec:intro}
+\section{The Problem}\label{sec:intro}
 
-\subsection{Background}
-Written examinations still depend on paper answer booklets. Between the exam hall and the final mark, a bundle of booklets is handed from one person to the next several times. This sequence of handovers is the bundle's \emph{chain of custody}. Institutions protect it with written procedures. The National Defence University, for example, has a standing procedure for printing, issuing and disposing of answer sheets, with sealed packets and named responsibility at each step~\cite{ndu-sop}.
+\subsection{A Bundle Goes on a Journey}
+Picture an exam hall at the end of a paper. The invigilator collects 30 answer booklets, ties them into a bundle, and carries them out. From here the bundle passes from hand to hand. This chain of people is called the \emph{chain of custody}.
 
-Failures still happen. Allama Iqbal Open University lost a bundle of answer sheets and asked the affected students to sit the examination again~\cite{dawn-aiou}. In Rawalpindi, solved answer booklets of a secondary school examination were stolen, and two board officials faced an inquiry~\cite{ssc-tribune}. In 2024, answer sheets at the Federal Board were found to have been swapped~\cite{fbise-dawn}. These cases show that custody failures are costly. They do not show that counting alone would have prevented them.
+Universities take this journey seriously. The National Defence University, for example, has written rules for answer sheets, with sealed packets and a named person at each step~\cite{ndu-sop}.
 
-\subsection{Problem Statement}
-\textbf{Exam staff have no fast, objective way to check the number of scripts at each handover, and no shared record of who held a bundle when a script went missing.} Counting 30 to 50 booklets by hand is slow and easy to get wrong. If a script is lost, the student may face a re-examination, and the examinations office has little evidence to investigate.
+But things still go wrong. Allama Iqbal Open University once lost a bundle, and its students were asked to sit the exam again~\cite{dawn-aiou}. In Rawalpindi, solved booklets were stolen, and two board officials faced an inquiry~\cite{ssc-tribune}. In 2024, answer sheets at the Federal Board were found to have been swapped~\cite{fbise-dawn}. Counting alone may not have stopped these cases, but they show how much a lost or changed booklet can cost.
 
-NUST's internal handover procedure was not found in a public source. This report therefore assumes three handovers:
+\subsection{What Is Missing}
+Now imagine that our bundle reaches the teacher with 29 booklets. Where did the last one go? \textbf{Nobody can say, because there is no quick way to check the count at each stop, and no shared record of who had the bundle.} Counting by hand is slow, and it is easy to make a mistake. The student is the one who suffers.
+
+We could not find NUST's own handover rules in public, so our story assumes three handovers:
 \begin{enumerate}
-\item exam hall to examinations office;
-\item examinations office to the faculty member who marks;
-\item faculty member back to the examinations office.
+\item from the exam hall to the exam office;
+\item from the exam office to the teacher who marks;
+\item from the teacher back to the exam office.
 \end{enumerate}
 
-\subsection{Objectives}
+\subsection{What We Set Out to Do}
+We wanted a device that could:
 \begin{enumerate}
-\item Check the number of booklets in a bundle at each handover without opening it, with a target of under two minutes.
-\item Give a clear local result that works with no network.
-\item Record the location, time, person and count of each handover in a log that shows tampering (proposed).
-\item Show the examinations office at which handover the count dropped (proposed).
+\item check a bundle in under two minutes, without opening it;
+\item give a clear answer even with no internet;
+\item keep a record of each handover that shows if someone changes it (planned);
+\item show the exam office where a booklet was lost (planned).
 \end{enumerate}
 
-\subsection{Related Work}
-Counting parts by weight is normal industrial practice. A counting scale divides the net weight by an average piece weight, which is found by weighing a hand-counted sample~\cite{mt-wp}. Such scales count, but they do not keep a custody record. The closest exam system we found uses RFID and an ESP32 to record attendance and script submission~\cite{uthm}. Blockchain has also been proposed for administering university examinations~\cite{arxiv-exam}. In a limited search we found no system that joins a weight-based count to a custody record at each handover, which is what this project proposes.
+\subsection{Has Anyone Done This Before?}
+Partly. Factories already count small parts by weighing them~\cite{mt-wp}, but their scales do not remember who handed over what. One exam project uses RFID cards and an ESP32 to record who came and who handed in a script~\cite{uthm}. Another suggests using a blockchain to run university exams~\cite{arxiv-exam}. We searched for a while, but did not find one that weighs the bundle \emph{and} remembers its journey. So that became our idea.

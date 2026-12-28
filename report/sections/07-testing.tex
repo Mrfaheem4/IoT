@@ -1,15 +1,23 @@
-\section{Testing}\label{sec:testing}
+\section{Putting It to the Test}\label{sec:testing}
 
-\subsection{Three Test Conditions}
-The tests were run in Tinkercad on 22 December 2026 with an expected count of 30. The force slider cannot be set to an exact weight, so Table~\ref{tab:tests} gives the values that were actually read. All three results matched the expected behavior. Fig.~\ref{fig:tests} is the evidence.
+\subsection{Three Bundles, Three Answers}
+On 22 December 2026, we tested the scale in Tinkercad. Each time, we told it to expect 30 booklets.
+
+\textbf{First, a full bundle.} The scale counted 30, the green light came on, and the screen said ``Count 30 OK''.
+
+\textbf{Next, we took one booklet away.} The scale counted 29. The red light came on, and the screen said ``1 MISSING''. This was the moment that the scale was made for.
+
+\textbf{Last, an empty tray.} The scale did not say that 30 booklets were lost. It turned on the yellow light and asked us to check the bundle.
+
+Table~\ref{tab:tests} gives the numbers, and Fig.~\ref{fig:tests} shows the proof. The slider cannot be set to an exact weight, so the table shows what was really read.
 
 \begin{table*}[!t]
-\caption{Results of the Three Test Conditions in Tinkercad (Expected Count 30)}\label{tab:tests}
+\caption{The Three Tests in Tinkercad (30 Booklets Expected)}\label{tab:tests}
 \centering\footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabularx}{\textwidth}{@{}llllllllY@{}}
 \toprule
-\textbf{Test} & \textbf{Force} & \textbf{Reading} & \textbf{Net weight} & \textbf{Count} & \textbf{LCD} & \textbf{LED} & \textbf{Serial Monitor result} & \textbf{Outcome}\\
+\textbf{Test} & \textbf{Force} & \textbf{Reading} & \textbf{Weight} & \textbf{Count} & \textbf{LCD} & \textbf{LED} & \textbf{Serial Monitor result} & \textbf{Result}\\
 \midrule
 T1: correct count & 6.28~N & 877 & 1201.4~g & 30 & \code{Count 30 OK} & Green & \code{count=30 -> OK} & Pass\\
 T2: one booklet missing & 5.82~N & 871 & 1146.1~g & 29 & \code{1 MISSING} & Red & \code{count=29 -> 1 MISSING} & Pass\\
@@ -26,14 +34,14 @@ T3: empty tray & 0~N & 0 & 0.0~g & 0 & \code{check bundle} & Yellow & \code{coun
 \testshot{t1}{(a) T1: correct count, green LED}\hfill
 \testshot{t2}{(b) T2: one missing, red LED}\hfill
 \testshot{t3}{(c) T3: empty tray, yellow LED}
-\caption{Screenshots of the three test conditions in Tinkercad \Sim, with the Serial Monitor below each circuit. In (a) and (c) the monitor also shows earlier weighings; the result of the test is the last \code{[TEST]} line.}\label{fig:tests}
+\caption{The three tests in Tinkercad \Sim, with the Serial Monitor below each one. In (a) and (c), the monitor also shows earlier weighings. The result of the test is the last \code{[TEST]} line.}\label{fig:tests}
 \end{figure*}
 
-\subsection{Other Checks}
+\subsection{A Few More Tries}
 \begin{itemize}
-\item \textbf{Extra booklets:} a net weight of 1579.1~g gave a count of 39, ``9 EXTRA'' and the yellow LED.
-\item \textbf{Handover stage:} the \code{A} key moved through all four stages, and each record showed the right one.
-\item \textbf{Repeated use:} 20 weighings in one session produced 20 correct records. The freeze described in Section~\ref{sec:tinkercad} was not seen again, although its cause was not confirmed.
+\item \textbf{Too many booklets.} The scale counted 39, said ``9 EXTRA'' and turned on the yellow light.
+\item \textbf{The whole journey.} The \code{A} key moved through all four stops, and each record named the right one.
+\item \textbf{Again and again.} We weighed 20 times in one session and got 20 correct records.
 \end{itemize}
 
-The overload check could not be shown, because the force slider stops at about 44 booklets. The buzzer commands ran, but the sound was not recorded as evidence.
+Two things we could not show. The slider stops at about 44 booklets, so we never reached ``too heavy''. The buzzer was told to beep, but we did not record the sound.

@@ -1,38 +1,36 @@
-\section{Proposed Solution}\label{sec:solution}
+\section{Our Idea (Proposed Solution)}\label{sec:solution}
 
-We propose an IoT weighing station at each handover point. A handover has five steps:
+Our idea is simple: put a small smart scale at every stop. If all the booklets weigh about the same, the weight of the bundle tells us how many are inside.
+
+Here is what happens when our bundle arrives:
 \begin{enumerate}
-\item The person handing over the bundle enters a PIN on the keypad, then the expected count.
-\item The bundle is placed on the scale, and the controller waits for a steady reading.
-\item The controller calculates the count from the net weight:
-\begin{equation}
-n=\operatorname{round}\!\left(\frac{W-W_{\mathrm{tare}}}{w_{b}}\right)\label{eq:count}
-\end{equation}
-where $W$ is the measured weight, $W_{\mathrm{tare}}$ is the weight of the empty tray and $w_{b}$ is the average weight of one booklet.
-\item It compares $n$ with the expected count and shows the result at once on the display, LEDs and buzzer.
-\item In the connected version, it sends a record to a server, and a dashboard shows the history of the bundle.
+\item The person handing it over types a PIN, and then the number of booklets there should be.
+\item They put the bundle on the scale. The scale waits until the weight is steady.
+\item The scale takes away the weight of the empty tray. It then works out how many booklets would weigh that much, to the nearest whole booklet.
+\item It compares this with the number that was typed. The screen, a light and a beep give the answer at once.
+\item In the full system, it also sends a record to a server, so that the exam office can see the whole journey.
 \end{enumerate}
 
-\subsection{Baseline Weight}
-Booklets do not all weigh the same. In the proposed device, the bundle is counted by hand at the first handover and its net weight is stored as a \emph{baseline}. Later handovers are compared with that baseline. The same booklets are weighed each time, so differences between booklets cancel out. Section~\ref{sec:feas} shows why this matters. The Tinkercad sketch uses the simpler rule in~\eqref{eq:count} with a fixed $w_{b}$ of 40~g.
+\subsection{Remembering the First Weight}
+Real booklets are not all equal. Some have extra sheets, and some have more staples. So in the real device, the bundle is counted by hand once, at the first stop, and the scale remembers its weight. At every later stop, the same booklets should weigh the same. Our Tinkercad version is simpler. It assumes that every booklet weighs 40~g.
 
-\subsection{What Is Simulated and What Is Proposed}
-Table~\ref{tab:boundary} separates the two. In this report, \Sim\ marks a part that was built and run in Tinkercad, and \Prop\ marks a part that is only proposed. \Vel\ marks extra work in Velxio~\cite{velxio}, an open-source simulator that supports the ESP32. The submitted circuit is the Tinkercad one.
+\subsection{What Is Real in This Story?}
+We want to be clear about what we built and what we only planned. In this report, \Sim\ means it was built and run in Tinkercad. \Prop\ means it is only planned. \Vel\ means extra work in Velxio~\cite{velxio}, a free simulator that can run an ESP32. Table~\ref{tab:boundary} shows which is which. The circuit we submit is the Tinkercad one.
 
 \begin{table}[!t]
-\caption{Simulated and Proposed Parts}\label{tab:boundary}
+\caption{What We Simulated and What We Only Planned}\label{tab:boundary}
 \centering\footnotesize
 \begin{tabularx}{\columnwidth}{@{}L{0.25\columnwidth}Y@{}}
 \toprule
 \textbf{Status} & \textbf{Parts}\\
 \midrule
-Simulated in Tinkercad \Sim & Arduino Uno, force sensor (in place of the load cell), keypad, PIN check, counting rule, LCD, LEDs, buzzer, Serial Monitor messages\\
+Simulated in Tinkercad \Sim & Arduino Uno, force sensor (in place of the load cell), keypad, PIN check, counting, LCD, LEDs, buzzer, Serial Monitor messages\\
 \addlinespace
-Simulated in Velxio \Vel & ESP32, HX711 with a simulated load, Wi-Fi, and MQTT without encryption to the desktop application\\
+Simulated in Velxio \Vel & ESP32, HX711 with a pretend load, Wi-Fi, and messages to the desktop app (not encrypted)\\
 \addlinespace
-Proposed only \Prop & All physical hardware, TLS encryption, server and database, RFID, tamper switch, baseline weight\\
+Only planned \Prop & All real hardware, encryption, server and database, RFID, tamper switch, first-stop weight\\
 \addlinespace
-Software prototypes & Web dashboard and desktop application. They use simulated records and are not connected to the Tinkercad circuit\\
+Software samples & Web dashboard and desktop app. They use made-up records and are not connected to the Tinkercad circuit\\
 \bottomrule
 \end{tabularx}
 \end{table}
