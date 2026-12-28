@@ -14,7 +14,7 @@ chain a booklet went missing.
 | Tinkercad circuit (Arduino Uno, FSR standing in for the load cell, keypad, LCD, LEDs, buzzer) | Simulated | **S** |
 | ESP32, load cell + HX711, Wi-Fi, MQTT over TLS, server (Node-RED + MySQL) | Proposed, not built | **P** |
 | Website dashboard (this repo, `web/dashboard/`) | Prototype driven by **simulated records** | prototype |
-| Report PDF (`report/main.pdf`) | IEEE conference format; names and CMS IDs still to fill in | |
+| Report PDF (`report/main.pdf`) | IEEE conference format, 10 pages | |
 
 ## Quick links
 
@@ -24,7 +24,7 @@ chain a booklet went missing.
 | Landing page | `web/index.html` |
 | Dashboard | `web/dashboard/index.html` |
 | Build manual (prints to PDF) | `web/manual/index.html` |
-| Tinkercad share link | <https://www.tinkercad.com/things/fdVsVu6Zc2v-exam-script-custody-scale-simulated> |
+| Tinkercad share link | <https://www.tinkercad.com/things/fdVsVu6Zc2v-exam-script-custody-scale-simulated?sharecode=KhH_RBpyQ3M2ELhfjj1RpmmnhcDp0WwCK36BG_fXUMI> |
 | Report PDF | `report/main.pdf` |
 | Demo video | *Placeholder* |
 
@@ -166,7 +166,7 @@ See `docs/PRIVACY_AND_DATA_POLICY.md`.
 
 ## Team
 
-Group number: *placeholder*. Names are left out until each member agrees.
+Group number: *placeholder*. Member names are in the report.
 
 ## Credits and licences
 
