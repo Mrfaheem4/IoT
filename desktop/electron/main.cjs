@@ -228,14 +228,15 @@ function projectControls() {
     return { knob: p.components.some((c) => c.id === 'load'), paperKeys: JSON.stringify(p.fileGroups).includes('paper_type') };
   } catch { return { knob: false, paperKeys: false }; }
 }
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir, controls: projectControls() }));
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), electron: process.versions.electron, dataDir: storage.dir, controls: projectControls(), startSensor: process.argv.includes('--start-sensor') }));
 
 app.whenReady().then(() => {
   // Deny camera, microphone, location and the like for every page in the app.
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   const saved = storage.load('settings').data;
   const address = parseVelxioUrl(saved && saved.velxioUrl);
-  if (address.ok) velxio = address;
+  // The run scripts start Velxio at the default address, so an old saved one must not hide it.
+  if (address.ok && !process.argv.includes('--start-sensor')) velxio = address;
   lockVelxioSession();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

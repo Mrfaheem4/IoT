@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Start the whole demo with one command: Docker, the Velxio sensor and the desktop app.
+#   ./run              everything; the app loads the scale into Velxio and presses Run
+#   ./run --no-sensor  only the app, with its built-in scale
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+say() { printf '\n> %s\n' "$*"; }
+die() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
+
+sensor=yes
+case "${1:-}" in
+  '') ;;
+  --no-sensor) sensor=no ;;
+  *) echo "usage: ./run [--no-sensor]" >&2; exit 2 ;;
+esac
+
+command -v node >/dev/null || die "Node.js is not installed"
+electron=desktop/node_modules/electron/dist/electron
+
+if [ ! -x "$electron" ]; then
+  say "Installing the app (first time only)"
+  (cd desktop && npm ci)
+  [ -x "$electron" ] || node desktop/node_modules/electron/install.js
+fi
+
+# Ubuntu blocks Electron's sandbox until its helper belongs to root. The sandbox stays on.
+helper=desktop/node_modules/electron/dist/chrome-sandbox
+if [ "$(uname)" = Linux ] && ! unshare -Ur true 2>/dev/null && [ "$(stat -c '%u %a' "$helper")" != "0 4755" ]; then
+  say "One-time setup: Electron's sandbox helper needs root ownership (your password)"
+  sudo chown root:root "$helper" && sudo chmod 4755 "$helper" || die "the sandbox helper could not be set up"
+fi
+
+start_velxio() {
+  command -v docker >/dev/null || { echo "Docker is not installed" >&2; return 1; }
+  if ! docker info >/dev/null 2>&1; then
+    say "Starting Docker (your password)"
+    sudo systemctl start docker || return 1
+    docker info >/dev/null || return 1
+  fi
+  if [ "$(docker inspect -f '{{.State.Running}}' ecs-velxio 2>/dev/null)" != true ]; then
+    say "Starting Velxio (the very first time downloads 1.6 GB)"
+    ours=yes
+  fi
+  simulations/velxio/velxio.sh start
+}
+
+# Velxio is stopped again on exit, but only if this script started it.
+ours=no
+finish() {
+  [ "$ours" = yes ] || return 0
+  say "Stopping Velxio"
+  simulations/velxio/velxio.sh stop >/dev/null || true
+}
+trap finish EXIT
+
+args=()
+if [ "$sensor" = yes ]; then
+  if start_velxio; then args+=(--start-sensor)
+  else say "Velxio did not start. Opening the app anyway: use Sensor > Built-in scale"; fi
+fi
+
+say "Building the app"
+(cd desktop && npx vite build --logLevel warn)
+
+say "Opening Custody Scale. Close its window to stop everything"
+"$electron" desktop "${args[@]}"

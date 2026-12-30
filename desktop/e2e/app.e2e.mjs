@@ -164,7 +164,7 @@ async function sensorWindow(ctx, step) {
 async function paperRecords(ctx, step) {
   let { app, win, errors } = await open(ctx);
   await nav(win, 'Sensor');
-  await win.getByRole('button', { name: 'Built-in scale' }).click();
+  await win.getByRole('button', { name: 'Built-in scale', exact: true }).click();
   await win.getByLabel('Expected count').fill('30');
   await win.getByLabel('Weight in grams', { exact: true }).fill('1160');
   await shot(win, '06-sensor-builtin');
