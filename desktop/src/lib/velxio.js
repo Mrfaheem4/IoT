@@ -1,6 +1,6 @@
 /* The Velxio panel: its address, whether it answers, and the one <webview> element. */
-import { store, toast } from './store.js';
-import { velxioApi } from './native.js';
+import { store, toast, setSensor, go } from './store.js';
+import { velxioApi, appInfo } from './native.js';
 
 let view = null;           // the mounted <webview>, set by SensorHost
 export const setView = (el) => { view = el; };
@@ -48,6 +48,23 @@ export async function loadProject() {
   setPanel({ loading: true, message: { kind: 'info', text: 'Loading the scale into Velxio' } });
   const res = await velxioApi.loadIntoVelxio(view.getWebContentsId(), prefix, sensor.model);
   setPanel({ loading: false, message: res.ok ? { kind: 'ok', text: 'Loaded. Press Run in Velxio' } : { kind: 'bad', text: res.error || 'The project could not be loaded' } });
+  return res.ok;
+}
+
+/* ./run starts the app with --start-sensor: open the Sensor page, load the scale once Velxio
+   answers, and press Velxio's own Run button. */
+export async function autoStart() {
+  if (!velxioApi || !(await appInfo()).startSensor) return;
+  setSensor({ source: 'velxio', started: true });
+  go('sensor');
+  await new Promise((done) => {
+    const check = () => { if (view && store.get().panel.ready) { stop(); done(); } };
+    const stop = store.subscribe(check);
+    check();
+  });
+  if (!(await loadProject())) return;
+  const pressed = await view.executeJavaScript("(() => { const b = document.querySelector('.tb-btn-run'); if (b) b.click(); return !!b; })()").catch(() => false);
+  if (pressed) setPanel({ message: { kind: 'ok', text: 'Loaded and started. Wait until the display shows the handover' } });
 }
 
 export async function saveProject() {

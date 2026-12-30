@@ -10,6 +10,8 @@ The desktop app for the Exam Script Chain-of-Custody Scale. Teachers and exam st
 
 ## Run it
 
+`./run` (Windows: `.\run.cmd`) in the repo root starts the app together with the Velxio sensor. To start only the app:
+
 ```bash
 cd desktop
 npm install

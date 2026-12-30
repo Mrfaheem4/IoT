@@ -27,7 +27,8 @@ simulations/velxio/velxio.sh stop
 The first start downloads the 1.6 GB image, and Velxio then fetches its Arduino AVR and Pico cores.
 
 `start` also changes one file inside the container, `/app/app/services/esp32_worker.py` (see Limits). Pressing Run needs the
-Arduino libraries PubSubClient 2.8, Keypad 3.1.1 and LiquidCrystal I2C 1.1.2. They are installed in the volumes.
+Arduino libraries PubSubClient 2.8, Keypad 3.1.1 and LiquidCrystal I2C 1.1.2. `start` installs them, and those of the
+advanced scale, when they are missing.
 
 ## Use the scale
 

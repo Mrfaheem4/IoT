@@ -63,6 +63,30 @@ Colour is never the only signal: line style and badge shape carry the same meani
 
 ## Run it locally
 
+### Desktop app and simulated sensor
+
+One command starts Docker, Velxio and the desktop app, then loads the scale into Velxio and presses **Run**:
+
+Linux:
+
+```bash
+./run
+```
+
+Windows, in PowerShell or Command Prompt (needs Docker Desktop):
+
+```powershell
+.\run.cmd
+```
+
+Both need Node.js and Docker. The first start on a computer downloads a lot and can take 20 minutes or more.
+If the app shows only the built-in scale, start it this way: it switches back to Velxio at its default address.
+On Linux it asks for your password if Docker is not running, and once more to set up Electron's sandbox
+on systems that block it. Wait until the scale's display shows the handover before you use it. Closing the app also stops
+Velxio, if this command started it. `--no-sensor` opens only the app, with its built-in scale.
+
+### Website
+
 The site is plain HTML, CSS and classic `<script>` files. There is no build step and no `npm install`.
 
 **Option 1: double-click.** Open `web/index.html` in Chrome, Edge or Firefox. The dashboard works offline with its
